@@ -293,7 +293,15 @@ const I18N=(()=>{
     "Add your name in Settings to appear on it.":"Agrega tu nombre en Ajustes para aparecer.","Back to the game":"Volver al juego",
     "Rank {}!":"¡Rango {1}!","Rank {}":"Rango {1}","{} XP to rank {}":"{1} XP para el rango {2}","Unlocks at rank {}":"Se desbloquea en el rango {1}","{}: unlocks at rank {}":"{1}: se desbloquea en el rango {2}",
     "🔒 Rank {} unlocks this color":"🔒 El rango {1} desbloquea este color","Reach rank 5":"Llega al rango 5","Reach rank 10":"Llega al rango 10","Beat your best score for full XP":"Supera tu mejor puntaje para ganar todos los XP",
-    "Play level {}: {}":"Jugar nivel {1}: {2}","Play again: level 1":"Jugar otra vez: nivel 1","Not your best this time":"Esta vez no superaste tu mejor puntaje","Play":"Jugar","Voice guidance on":"Guía por voz activada","{} percent":"{1} por ciento"
+    "Play level {}: {}":"Jugar nivel {1}: {2}","Play again: level 1":"Jugar otra vez: nivel 1","Not your best this time":"Esta vez no superaste tu mejor puntaje","Play":"Jugar","Voice guidance on":"Guía por voz activada","{} percent":"{1} por ciento",
+    "Play nice":"Juega con respeto","Other players can see your name and the drawings you make in rooms.":"Otros jugadores ven tu nombre y los dibujos que haces en las salas.",
+    "No insults, hate, threats or sexual content.":"Sin insultos, odio, amenazas ni contenido sexual.","No personal data, yours or anyone else's.":"Sin datos personales, ni tuyos ni de otros.",
+    "You can report or block any player with the ⚑ button.":"Puedes reportar o bloquear a cualquier jugador con el botón ⚑.","Read the terms of use":"Leer los términos de uso","Terms of use":"Términos de uso","I agree":"Acepto",
+    "Report or block":"Reportar o bloquear","Report the drawing":"Reportar el dibujo","Report the name":"Reportar el nombre","Block this player":"Bloquear a este jugador","Cancel":"Cancelar",
+    "Reports are anonymous. A blocked player's name and drawings are hidden on this phone.":"Los reportes son anónimos. El nombre y los dibujos de un jugador bloqueado se ocultan en este celular.",
+    "Player blocked":"Jugador bloqueado","You can undo this in Settings.":"Puedes deshacerlo en Ajustes.","Report sent":"Reporte enviado","Thanks. We will review it.":"Gracias. Lo vamos a revisar.",
+    "Could not send the report":"No se pudo enviar el reporte","Check your connection and try again.":"Revisa tu conexión e inténtalo de nuevo.","Blocked player":"Jugador bloqueado","Unblock all players ({})":"Desbloquear a todos ({1})",
+    "The host removed you from the room.":"El anfitrión te sacó de la sala."
   };
   const LC=new Map(Object.entries({...W,...D}).map(([k,v])=>[k.toLowerCase(),v]));
   const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,"\\$&");

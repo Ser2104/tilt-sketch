@@ -16,7 +16,7 @@ function myName(){const n=$("#myName").value.trim();if(!n){netMsg("Enter your na
 try{$("#myName").value=localStorage.getItem("ts-name")||""}catch(_){}
 
 $("#createRoom").onclick=async()=>{
-  const name=myName();if(!name||!(await readyToDraw()))return;
+  const name=myName();if(!name||!(await Safety.terms())||!(await readyToDraw()))return;
   if(typeof Peer==="undefined"){netMsg("Multiplayer could not load. Check your connection and reload.");return}
   netMsg("Creating room…");NET.isHost=true;NET.name=name;
   if(Relay.usable()){const tryCode=(left=4)=>{NET.code=newCode();const r=Relay.host(NET.code,{
@@ -34,7 +34,7 @@ $("#createRoom").onclick=async()=>{
 $("#joinRoom").onclick=async()=>{
   const name=myName();const code=$("#joinCode").value.trim().toUpperCase();
   if(!name)return;if(!/^[A-Z]{4}$/.test(code)){netMsg("Enter the 4-letter room code.");return}
-  if(!(await readyToDraw()))return;
+  if(!(await Safety.terms())||!(await readyToDraw()))return;
   if(typeof Peer==="undefined"){netMsg("Multiplayer could not load. Check your connection and reload.");return}
   netMsg("Joining room "+code+"…");NET.isHost=false;NET.name=name;NET.code=code;
   if(Relay.usable()){const r=Relay.guest(code,{
@@ -80,7 +80,7 @@ function toHost(msg){if(NET.isHost)setTimeout(()=>hostRecv("host",msg),0);else i
 function hostRecv(id,d,c){
   if(!NET.isHost||!d)return;
   if(d.t==="hello"){
-    if(!c)return;if(H){c.send({t:"busy",over:H.phase==="done"||!!H.over});return}
+    if(!c)return;if(Safety.blocked(d.name)){c.send({t:"kicked"});return}if(H){c.send({t:"busy",over:H.phase==="done"||!!H.over});return}
     if(NET.players.length>=12&&!NET.players.some(p=>p.id===id)){c.send({t:"full"});return}
     NET.conns.set(id,c);if(NET.players.some(p=>p.id===id)){hostLobby();return}
     const base=nameOk(d.name)&&String(d.name||"").trim()?String(d.name).trim().slice(0,14):"Player";let name=base,n=2;while(NET.players.some(p=>p.name===name))name=base.slice(0,12)+" "+n++;
@@ -101,7 +101,7 @@ function hostLobby(){
   broadcast({t:"lobby",code:NET.code,mode:S.mode,rules,players:NET.players.map((p,i)=>({id:p.id,name:p.name,team:teams?teams.findIndex(t=>t.includes(i))+1:0}))});
 }
 function clientRecv(d){
-  if(!d)return;
+  if(!d)return;d=Safety.filter(d);
   switch(d.t){
     case"lobby":NET.view=d;showLobby();break;
     case"draw":remoteDraw(d);break;
@@ -111,6 +111,7 @@ function clientRecv(d){
     case"abort":abortDraw();showWait({title:"Time's up",sub:d.sub||"The game moved on.",chips:[]});break;
     case"busy":leaveRoom(d.over?"That game just ended. Ask the host to go back to the lobby, then join again.":"That room is in the middle of a game. Wait for it to end and join again.");break;
     case"full":leaveRoom("That room is full (12 players).");break;
+    case"kicked":if(!NET.isHost)leaveRoom("The host removed you from the room.");break;
     case"closed":if(!NET.isHost)leaveRoom("The host closed the room.");break;
   }
 }
@@ -124,7 +125,7 @@ function showLobby(){
   $("#lMode").textContent=modeName(v.mode);$("#lMode").hidden=NET.isHost;$("#lModes").hidden=!NET.isHost;
   document.querySelectorAll("#lModes button").forEach(b=>b.setAttribute("aria-pressed",b.dataset.m===v.mode));
   $("#lCount").textContent=`Players · ${v.players.length}`;
-  $("#lPlayers").innerHTML=v.players.map(p=>`<div class="prow"><span>${esc(p.name)}${p.id===(NET.isHost?"host":NET.peer&&NET.peer.id)?" (you)":""}${p.id==="host"?" · host":""}</span>${p.team?`<span class="tag">Team ${p.team}</span>`:""}</div>`).join("");
+  $("#lPlayers").innerHTML=v.players.map(p=>`<div class="prow"><span>${esc(p.name)}${p.id===(NET.isHost?"host":NET.peer&&NET.peer.id)?" (you)":""}${p.id==="host"?" · host":""}</span><span class="row">${p.team?`<span class="tag">Team ${p.team}</span>`:""}${Safety.flag([p.name])}</span></div>`).join("");
   const ok=v.players.length>=MIN[v.mode];
   $("#lMin").textContent=ok?(v.mode==="teams"?"Teams are pairs in joining order.":""):`${modeName(v.mode)} needs at least ${MIN[v.mode]} players.`;
   $("#lStart").hidden=!NET.isHost;$("#lStart").disabled=!ok;$("#lWait").hidden=NET.isHost;
@@ -143,7 +144,7 @@ function remoteDraw(d){
   let left=d.prep||10;const btn=$("#hGo"),tick=()=>{if($("#s-hand").hidden){clearInterval(autoGo);return}if(left<=0){clearInterval(autoGo);btn.click();return}btn.textContent=`Start drawing · auto in ${left}`;left--};
   tick();autoGo=setInterval(tick,1000);
 }
-function cardHTML(c){const img=imgOk(c.img);return`<div class="card${c.win?" win":""}"${img?"":' style="grid-template-columns:1fr auto"'}>${img?`<img alt="${esc(c.name)}'s drawing" src="${img}">`:""}<div style="min-width:0"><div class="nm">${esc(c.name)}</div>${c.sub?`<div class="gs">${esc(c.sub)}</div>`:""}${c.meter!=null?`<div class="meter"><i style="width:${pct(c.meter)}%"></i></div>`:""}</div><div class="pc">${esc(c.pc)}</div></div>`}
+function cardHTML(c){const img=imgOk(c.img);return`<div class="card${c.win?" win":""}"${img?"":' style="grid-template-columns:1fr auto"'}>${img?`<img alt="${esc(c.name)}'s drawing" src="${img}">`:""}<div style="min-width:0"><div class="nm">${esc(c.name)}</div>${c.sub?`<div class="gs">${esc(c.sub)}</div>`:""}${c.meter!=null?`<div class="meter"><i style="width:${pct(c.meter)}%"></i></div>`:""}</div><div class="pc">${esc(c.pc)}${Safety.flag(c.by,!!img)}</div></div>`}
 function showBoard(d){
   clearInterval(mgTimer);
   $("#bLabel").textContent=d.label||"";$("#bTitle").textContent=d.title||"";$("#bInfo").textContent=d.info||"";$("#bInfo").hidden=!d.info;
@@ -200,7 +201,7 @@ async function judgeM(){
   H.items.forEach((it,i)=>{it.acc=r?r[i].acc:0;it.guess=r?r[i].guess:"AI unavailable";it.why=r?explainShort(r[i]):"";it.u.total+=it.acc;it.u.hist.push(it.acc)});
   const sorted=[...H.items].sort((a,b)=>b.acc-a.acc),last=H.round>=H.words.length-1,top=sorted[0].acc>0&&(!sorted[1]||sorted[0].acc>sorted[1].acc);
   broadcast({t:"board",label:`Round ${H.round+1} of ${H.words.length} · object`,title:up(w),
-    cards:sorted.map((it,i)=>({img:snapshot(it.strokes,200,"jpeg",true),name:it.u.name+(i===0&&top?" · wins the round":""),sub:`The AI sees: ${it.guess}`+(it.why?` (${it.why})`:"")+(H.mode==="teams"?" · "+it.u.members.map(nameOf).join(" & "):""),meter:it.acc,pc:it.acc+"%",win:i===0&&top})),
+    cards:sorted.map((it,i)=>({by:it.u.members.map(nameOf),img:snapshot(it.strokes,200,"jpeg",true),name:it.u.name+(i===0&&top?" · wins the round":""),sub:`The AI sees: ${it.guess}`+(it.why?` (${it.why})`:"")+(H.mode==="teams"?" · "+it.u.members.map(nameOf).join(" & "):""),meter:it.acc,pc:it.acc+"%",win:i===0&&top})),
     totals:[...H.units].sort((a,b)=>b.total/b.hist.length-a.total/a.hist.length).map(u=>({name:u.name,avg:Math.round(u.total/u.hist.length)})),
     actions:[last?{id:"final",text:"See final results"}:{id:"next",text:"Next round"}],waitText:"Waiting for the host to continue…"});
 }
@@ -209,7 +210,7 @@ function finalM(){
   const tot=H.units.map(u=>({...u,avg:Math.round(u.total/Math.max(1,u.hist.length))})).sort((a,b)=>b.avg-a.avg);
   const tie=tot.length>1&&tot[0].avg===tot[1].avg;
   broadcast({t:"board",banner:true,label:"Winner",title:tie?"It's a tie!":tot[0].name,info:tie?`Tied at ${tot[0].avg}% average accuracy.`:`${tot[0].avg}% average accuracy over ${H.words.length} round${H.words.length===1?"":"s"}.`,
-    cards:tot.map((u,i)=>({name:`${i+1}. ${u.name}`,sub:"Rounds: "+u.hist.map(h=>h+"%").join(" · ")+(H.mode==="teams"?" · "+u.members.map(nameOf).join(" & "):""),meter:u.avg,pc:u.avg+"%",win:i===0})),
+    cards:tot.map((u,i)=>({by:u.members.map(nameOf),name:`${i+1}. ${u.name}`,sub:"Rounds: "+u.hist.map(h=>h+"%").join(" · ")+(H.mode==="teams"?" · "+u.members.map(nameOf).join(" & "):""),meter:u.avg,pc:u.avg+"%",win:i===0})),
     actions:[{id:"again",text:"Play again"},{id:"lobby",text:"Back to lobby"}],waitText:"Waiting for the host…"});
 }
 
@@ -245,12 +246,12 @@ function voteStatus(force){
   H.phase="done";
   broadcast({t:"board",banner:true,label:out?`Eliminated: ${out}`:max?"The vote is tied":"Nobody voted in time",title:caught?"You caught the impostor!":"The impostor wins",
     info:`The impostor was ${H.impName}. The object was "${H.main}" and the impostor drew "${H.decoy}".`,
-    cards:H.players.map(p=>({img:snapshot(H.draws[p.id]||[],200,"jpeg",true),name:p.name+(p.id===H.imp?" · impostor":""),sub:"Drew: "+(p.id===H.imp?H.decoy:H.main),pc:`${count[p.id]||0} vote${count[p.id]===1?"":"s"}`,win:p.id===H.imp})),
+    cards:H.players.map(p=>({by:[p.name],img:snapshot(H.draws[p.id]||[],200,"jpeg",true),name:p.name+(p.id===H.imp?" · impostor":""),sub:"Drew: "+(p.id===H.imp?H.decoy:H.main),pc:`${count[p.id]||0} vote${count[p.id]===1?"":"s"}`,win:p.id===H.imp})),
     actions:[{id:"again",text:"Play again"},{id:"lobby",text:"Back to lobby"}],waitText:"Waiting for the host…"});
 }
 function showGalleryM(d){
   const myId=NET.isHost?"host":NET.peer&&NET.peer.id;
-  $("#mgGrid").innerHTML=d.items.map(it=>`<figure><img alt="${esc(it.name)}'s drawing" src="${imgOk(it.img)}"><figcaption>${esc(it.name)}</figcaption></figure>`).join("");
+  $("#mgGrid").innerHTML=d.items.map(it=>`<figure><img alt="${esc(it.name)}'s drawing" src="${imgOk(it.img)}"><figcaption>${esc(it.name)}${Safety.flag([it.name],true)}</figcaption></figure>`).join("");
   const others=d.items.filter(it=>it.id!==myId);
   $("#mgVotes").innerHTML=others.map(it=>`<button class="btn" data-v="${esc(it.id)}" disabled>${esc(it.name)}</button>`).join("");
   $("#mgVotes").onclick=e=>{const v=e.target.dataset.v;if(!v||e.target.disabled)return;toHost({t:"vote",v});showWait({title:"Vote sent",sub:"Waiting for the others…",chips:[]})};

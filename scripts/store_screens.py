@@ -19,10 +19,10 @@ W, H = 390, 684  # phone screen in CSS pixels inside the frame
 CAPTIONS = {
     "en": [("Draw by moving your", "phone"), ("Our AI judges every", "drawing"), ("See how others draw", "it first"),
            ("Daily challenge,", "levels and more"), ("40 levels across 5", "worlds"), ("Play with friends on", "one phone or many"),
-           ("Trace 30 guided", "drawings"), ("Rank up, win trophies, unlock", "colors")],
+           ("Trace 30 guided", "drawings"), ("Win trophies and unlock", "colors")],
     "es": [("Dibuja moviendo tu", "celular"), ("Nuestra IA evalúa cada", "dibujo"), ("Mira primero cómo", "lo dibujan otros"),
            ("Reto diario,", "niveles y más"), ("40 niveles en 5", "mundos"), ("Juega con amigos en", "uno o varios celulares"),
-           ("Traza 30 dibujos", "guiados"), ("Sube de rango, gana trofeos y desbloquea", "colores")],
+           ("Traza 30 dibujos", "guiados"), ("Gana trofeos y desbloquea", "colores")],
 }[LANG]
 
 
@@ -32,7 +32,7 @@ def today_local():
 
 
 SEED = {
-    "ts-lang": LANG, "ts-tut": True, "ts-donate": False, "ts-fb-snooze": 9e15,
+    "ts-lang": LANG, "ts-terms": 1, "ts-tut": True, "ts-donate": False, "ts-fb-snooze": 9e15,
     "ts-fb-game": 9e15, "ts-fb-challenge": 9e15, "ts-fb-guided": 9e15,
     "ts-rank-name": "Maya", "ts-name": "Maya",
     "ts-game": {"xp": 1100, "draws": 24, "best": 100, "party": 0, "shares": 0, "streak": 4, "streakBest": 4, "last": today_local(),
@@ -60,10 +60,10 @@ async def compose(b, n, png, cap):
     root = SITE.rsplit("/", 1)[0] + "/fonts"
     html = f"""<html><head><style>
     @font-face{{font-family:Bungee;src:url({root}/bungee-latin-400-normal.woff2)}}
-    body{{margin:0;width:1080px;height:1920px;background:#13213C;display:flex;flex-direction:column;align-items:center;overflow:hidden}}
-    h1{{font-family:Bungee;color:#E9F0F4;font-size:68px;line-height:1.12;text-align:center;margin:110px 60px 56px;font-weight:400;text-transform:uppercase}}
-    h1 em{{font-style:normal;color:#FF5A36}}
-    .ph{{border:10px solid #2A3A58;border-radius:56px;overflow:hidden;width:858px;height:1505px;background:#E9F0F4}}
+    body{{margin:0;width:1080px;height:1920px;background:#FF3D8B;display:flex;flex-direction:column;align-items:center;overflow:hidden}}
+    h1{{font-family:Bungee;color:#fff;font-size:68px;line-height:1.12;text-align:center;margin:110px 60px 56px;font-weight:400;text-transform:uppercase}}
+    h1 em{{font-style:normal;color:#FFD21F}}
+    .ph{{border:12px solid #2A1458;box-sizing:content-box;border-radius:56px;overflow:hidden;width:858px;height:1505px;background:#fff}}
     .ph img{{width:858px;height:1505px;display:block}}</style></head>
     <body><h1>{cap[0]} <em>{cap[1]}</em></h1><div class="ph"><img src="data:image/png;base64,{img}"></div></body></html>"""
     pg = await b.new_page(viewport={"width": 1080, "height": 1920})

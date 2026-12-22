@@ -41,6 +41,8 @@ jobs:
         run: bash tests/ci_run.sh tests/e2e_challenges.py
       - name: Guided drawings
         run: bash tests/ci_run.sh tests/e2e_guided.py
+      - name: Terms, reports and blocked players
+        run: bash tests/ci_run.sh tests/e2e_safety.py
       - name: Drawing sharing and clinician dashboard
         run: bash tests/ci_run.sh tests/e2e_cloud.py
       - name: AI explanations, feedback and offline app

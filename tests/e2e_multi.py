@@ -5,7 +5,7 @@ BASE = os.environ.get("BASE", "http://localhost:8766")
 PEER = os.environ.get("PEER", "peerhost=127.0.0.1&peerport=9000")
 
 URL = BASE+"/index.html?"+PEER
-ORI = """(()=>{window.__o=(px,py)=>{const e=new Event('deviceorientation');Object.assign(e,{alpha:-px,beta:90-py,gamma:0});dispatchEvent(e)};__o(0,0)})()"""
+ORI = """(()=>{localStorage.setItem('ts-terms','1');window.__o=(px,py)=>{const e=new Event('deviceorientation');Object.assign(e,{alpha:-px,beta:90-py,gamma:0});dispatchEvent(e)};__o(0,0)})()"""
 
 async def draw(pg, shape):
     await pg.wait_for_selector("#s-hand:not([hidden])", timeout=30000)

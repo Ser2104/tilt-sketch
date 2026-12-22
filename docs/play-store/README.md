@@ -5,6 +5,7 @@ The Android app lives in `android/`. It is a Capacitor wrapper that packs the sa
 - App ID: `io.github.ser2104.tiltsketch` (permanent once uploaded)
 - Store texts and graphics: [`listing.md`](listing.md) and the images in this folder
 - Privacy policy: https://ser2104.github.io/tilt-sketch/privacy.html
+- Terms of use: https://ser2104.github.io/tilt-sketch/terms.html (players accept them before their name or drawings reach others; ⚑ reports and blocks players)
 
 ## 1. Add the upload key to GitHub (once)
 
@@ -60,6 +61,7 @@ Does your app collect or share user data? **Yes**. Is all data encrypted in tran
 | Data type | Collected | Shared with third parties | Optional | Purpose |
 |---|---|---|---|---|
 | Personal info › Name (nickname on rankings and in rooms) | Yes | No | Yes (only to appear on rankings or in rooms) | App functionality |
+| App activity › Other user-generated content (name or drawing a player reports with ⚑) | Yes | No | Yes | App functionality, Fraud prevention, security and compliance |
 | Device or other IDs (random phone ID) | Yes | No | No | App functionality |
 | App activity › Other user-generated content (donated drawings, feedback answers, name reports) | Yes | No | Yes | App functionality, Analytics |
 | App activity › Other user-generated content (drawings and nicknames passed between phones in a room) | Yes, **processed ephemerally** (not stored) | No | Yes | App functionality |

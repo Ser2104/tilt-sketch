@@ -110,7 +110,7 @@ async function openRanking(tab=rankTab){
   const rows=await Rank.top(tab==="daily"?"daily-"+todayUTC():tab);
   if(!rows){$("#rkStatus").textContent="Could not reach the ranking. Showing your result on this phone.";render(local);return}
   $("#rkStatus").textContent=rows.length?"":"No one is on the board yet. Be the first!";render(rows);
-  function render(rows){const hid=store.get("ts-reported",[]);rows=rows.filter(r=>!hid.includes(r.player));
+  function render(rows){const hid=store.get("ts-reported",[]);rows=rows.filter(r=>!hid.includes(r.player)&&!Safety.blocked(r.player));
     list.innerHTML=rows.map((r,i)=>`<li class="${r.player===(me||"You")?"me":""}"><span class="pos">${i+1}</span><span class="who">${esc(r.player)}</span><span class="val">${tab==="daily"?pct(r.score)+"%":tab==="guided"?`${+r.level||0} figures · ${+r.stars||0} ★`:`Level ${+r.level||0} · ${+r.stars||0} ★`}</span>${r.player!==(me||"You")&&Rank.on()?`<button class="rkreport" data-p="${esc(r.player)}" aria-label="Report this name">⚑</button>`:""}</li>`).join("")}
 }
 $("#rkTabs").onclick=e=>{const t=e.target.dataset.tab;if(t)openRanking(t)};
@@ -119,7 +119,7 @@ $("#rkList").onclick=async e=>{const b=e.target.closest(".rkreport");if(!b)retur
   const p=b.dataset.p,board=rankTab==="daily"?"daily-"+todayUTC():rankTab;await Rank.rpc("report_name",{p_board:board,p_player:p,p_device:Rank.device});
   const hid=store.get("ts-reported",[]);if(!hid.includes(p))store.set("ts-reported",[...hid,p].slice(-200));b.closest("li").remove();
   $("#rkStatus").textContent=I18N.t("Thanks. We hid that name for you and will review it.")};
-$("#rkSave").onclick=async()=>{const n=$("#rkName").value.trim().slice(0,24);if(!n){$("#rkName").focus();return}if(!nameOk(n)){$("#rkStatus").textContent=I18N.t("Please choose another name.");return}store.set("ts-rank-name",n);if($("#myName")&&!$("#myName").value)$("#myName").value=n;
+$("#rkSave").onclick=async()=>{const n=$("#rkName").value.trim().slice(0,24);if(!n){$("#rkName").focus();return}if(!nameOk(n)){$("#rkStatus").textContent=I18N.t("Please choose another name.");return}if(!(await Safety.terms()))return;store.set("ts-rank-name",n);if($("#myName")&&!$("#myName").value)$("#myName").value=n;
   const d=store.get("ts-daily-"+todayUTC(),null),st=levelState();
   const gst=guidedState();
   if(Rank.on()){if(d)await Rank.submit("daily-"+todayUTC(),n,d.score);if(st.unlocked)await Rank.submit("levels",n,0,st.unlocked,totalStars(st));if(gst.unlocked)await Rank.submit("guided",n,0,gst.unlocked,guidedStars(gst))}

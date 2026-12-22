@@ -1,7 +1,7 @@
 import asyncio, math, os, json
 from playwright.async_api import async_playwright
 BASE = os.environ.get("BASE", "http://localhost:8766")
-ORI = """(()=>{window.__o=(px,py)=>{const e=new Event('deviceorientation');Object.assign(e,{alpha:-px,beta:90-py,gamma:0});dispatchEvent(e)};__o(0,0)})()"""
+ORI = """(()=>{localStorage.setItem('ts-terms','1');window.__o=(px,py)=>{const e=new Event('deviceorientation');Object.assign(e,{alpha:-px,beta:90-py,gamma:0});dispatchEvent(e)};__o(0,0)})()"""
 
 
 async def trace(pg, tremor_deg, sloppy):

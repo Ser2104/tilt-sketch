@@ -4,7 +4,7 @@ import os
 BASE = os.environ.get("BASE", "http://localhost:8766")
 PEER = os.environ.get("PEER", "peerhost=127.0.0.1&peerport=9000")
 URL = BASE+"/index.html?"+PEER
-ORI = """(()=>{const e=new Event('deviceorientation');Object.assign(e,{alpha:0,beta:90,gamma:0});dispatchEvent(e)})()"""
+ORI = """(()=>{localStorage.setItem('ts-terms','1');const e=new Event('deviceorientation');Object.assign(e,{alpha:0,beta:90,gamma:0});dispatchEvent(e)})()"""
 
 async def main():
     async with async_playwright() as p:

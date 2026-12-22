@@ -361,3 +361,28 @@ end; $$;
 grant execute on function public.submit_score(text, uuid, text, int, int, int) to anon, authenticated;
 
 update public.scores set hidden = true where not public.name_ok(player);
+
+-- ---------- Update 2026-12-22: reports of names and drawings from rooms ----------
+create table if not exists public.content_reports (
+  id         bigint generated always as identity primary key,
+  kind       text        not null check (kind in ('name', 'drawing')),
+  player     text        not null,
+  image      text        check (char_length(image) <= 60000),
+  reporter   uuid        not null,
+  created_at timestamptz not null default now()
+);
+alter table public.content_reports enable row level security;
+revoke all on public.content_reports from anon, authenticated;
+
+create or replace function public.report_content(p_kind text, p_player text, p_image text, p_device uuid)
+returns void language plpgsql security definer set search_path = public as $$
+begin
+  if p_kind not in ('name', 'drawing') then raise exception 'unknown kind'; end if;
+  if p_image is not null and p_image !~ '^data:image/(jpeg|png);base64,[A-Za-z0-9+/=]+$' then raise exception 'bad image'; end if;
+  if (select count(*) from content_reports where reporter = p_device and created_at > now() - interval '1 day') >= 20 then
+    raise exception 'too many reports today';
+  end if;
+  insert into content_reports (kind, player, image, reporter) values (p_kind, left(trim(p_player), 24), p_image, p_device);
+end; $$;
+revoke all on function public.report_content(text, text, text, uuid) from public, authenticated;
+grant execute on function public.report_content(text, text, text, uuid) to anon;

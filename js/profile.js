@@ -10,7 +10,7 @@ function renderProfile(){
   $("#profPractice").disabled=!Profiles.data.list.length;
 }
 $("#profChip").onclick=()=>{openSettings();$("#profPanel").scrollIntoView({block:"start"});if(!myProfileName())$("#profInput").focus()};
-$("#profSave").onclick=()=>{const n=$("#profInput").value.trim();if(!n){$("#profInput").focus();return}if(!nameOk(n)){$("#profMsg").textContent=I18N.t("Please choose another name.");return}setProfileName(n);$("#profMsg").textContent=I18N.t("Saved. Your rankings use this name.");
+$("#profSave").onclick=async()=>{const n=$("#profInput").value.trim();if(!n){$("#profInput").focus();return}if(!nameOk(n)){$("#profMsg").textContent=I18N.t("Please choose another name.");return}if(!(await Safety.terms()))return;setProfileName(n);$("#profMsg").textContent=I18N.t("Saved. Your rankings use this name.");
   if(Rank.on()){const d=store.get("ts-daily-"+todayUTC(),null),st=levelState(),g=guidedState();if(d)Rank.submit("daily-"+todayUTC(),n,d.score);if(st.unlocked)Rank.submit("levels",n,0,st.unlocked,totalStars(st));if(g.unlocked)Rank.submit("guided",n,0,g.unlocked,guidedStars(g))}};
 $("#profInput").onkeydown=e=>{if(e.key==="Enter")$("#profSave").click()};
 $("#profPractice").onchange=e=>{if(e.target.value){Profiles.select(e.target.value);renderProfile()}};

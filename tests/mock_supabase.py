@@ -33,9 +33,15 @@ def clinic(code, key=None):
 
 
 REPORTS = {}
+CONTENT_REPORTS = []
 
 
 def rpc(name, d):
+    if name == "report_content":
+        if d["p_kind"] not in ("name", "drawing"):
+            raise Err("unknown kind")
+        CONTENT_REPORTS.append(d)
+        return None
     if name == "donate_drawing":
         if d["p_word"] not in WORDS:
             raise Err("unknown object")
