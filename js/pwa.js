@@ -13,5 +13,5 @@ addEventListener("offline",netNote);addEventListener("online",()=>{$("#installMs
 if(IS_APP){const A=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.App;
   if(A)A.addListener("backButton",({canGoBack})=>{if(typeof D!=="undefined"&&D.state==="run"&&!$("#s-draw").hidden)return;canGoBack?history.back():A.minimizeApp()});
   $("#privacyLink").href=PUBLIC_URL.replace("index.html","privacy.html")}
-I18N.start();
+I18N.start();Duel.fromLink();
 try{if(sessionStorage.getItem("ts-return")==="s-settings"){sessionStorage.removeItem("ts-return");openSettings()}}catch(_){}

@@ -41,6 +41,8 @@ jobs:
         run: bash tests/ci_run.sh tests/e2e_challenges.py
       - name: Guided drawings
         run: bash tests/ci_run.sh tests/e2e_guided.py
+      - name: Friend challenges and endless mode
+        run: bash tests/ci_run.sh tests/e2e_duel.py
       - name: Terms, reports and blocked players
         run: bash tests/ci_run.sh tests/e2e_safety.py
       - name: Drawing sharing and clinician dashboard

@@ -301,6 +301,10 @@ const I18N=(()=>{
     "Reports are anonymous. A blocked player's name and drawings are hidden on this phone.":"Los reportes son anónimos. El nombre y los dibujos de un jugador bloqueado se ocultan en este celular.",
     "Player blocked":"Jugador bloqueado","You can undo this in Settings.":"Puedes deshacerlo en Ajustes.","Report sent":"Reporte enviado","Thanks. We will review it.":"Gracias. Lo vamos a revisar.",
     "Could not send the report":"No se pudo enviar el reporte","Check your connection and try again.":"Revisa tu conexión e inténtalo de nuevo.","Blocked player":"Jugador bloqueado","Unblock all players ({})":"Desbloquear a todos ({1})",
+    "A friend":"Un amigo","challenges you to draw":"te reta a dibujar","Score to beat":"Puntaje a superar","Accept the challenge":"Aceptar el reto","You draw by moving your phone. An AI scores it.":"Se dibuja moviendo el celular. Una IA te pone el puntaje.",
+    "Beat {}%":"Supera {1}%","Friend challenge":"Reto de un amigo","You won the challenge!":"¡Ganaste el reto!","So close. Try again!":"Estuviste cerca. ¡Otra vez!","Play more":"Seguir jugando","Challenge a friend":"Retar a un amigo",
+    "Link copied":"Enlace copiado","Paste it in a chat with your friend.":"Pégalo en un chat con tu amigo.","Endless":"Sin fin","3 lives. How many can you draw?":"3 vidas. ¿Cuántos puedes dibujar?","Record: {}":"Récord: {1}","Endless {}":"Sin fin {1}",
+    "Game over: {} in a run":"Fin del juego: {1} en esta partida","{} in a run!":"¡{1} en esta partida!","You lost a life":"Perdiste una vida","New record!":"¡Nuevo récord!","Your record is {}.":"Tu récord es {1}.","You needed {}%.":"Necesitabas {1}%.","Next drawing":"Siguiente dibujo",
     "The host removed you from the room.":"El anfitrión te sacó de la sala."
   };
   const LC=new Map(Object.entries({...W,...D}).map(([k,v])=>[k.toLowerCase(),v]));

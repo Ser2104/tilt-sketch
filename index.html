@@ -26,6 +26,7 @@
 
   <div class="tiles">
     <button class="tile tile-play" id="tPlay"><b>Play with friends</b><span>Solo, Teams or Impostor, on one phone or many</span></button>
+    <button class="ccard" id="cEndless"></button>
     <button class="ccard" id="cDaily"></button>
     <button class="ccard" id="cLevels"></button>
     <button class="ccard" id="cGuided"></button>
@@ -167,6 +168,19 @@
   <p class="disclaimer rehab-only">Tilt Sketch is a game and wellness exercise tool. It is not a medical device and does not diagnose or treat any condition. Stop if movement causes pain, and follow your clinician's advice.</p>
   <p class="hint" style="text-align:center"><a href="privacy.html" id="privacyLink">Privacy policy</a> · <a href="terms.html" id="termsLink">Terms of use</a></p>
   <div class="foot"><button class="btn primary big" id="settingsBack">Done</button></div>
+</section>
+
+<!-- FRIEND CHALLENGE -->
+<section id="s-duel" class="screen" hidden>
+  <div class="center">
+    <div class="who" id="duWho" data-noi18n></div>
+    <h2>challenges you to draw</h2>
+    <div class="refemoji" id="duEmoji" aria-hidden="true"></div>
+    <div class="word" id="duWord"></div>
+    <p class="lede">Score to beat</p>
+    <div class="bigscore" id="duScore"></div>
+  </div>
+  <div class="foot"><button class="btn primary big" id="duGo">Accept the challenge</button><button class="btn" id="duHome">Back to home</button><p class="hint">You draw by moving your phone. An AI scores it.</p></div>
 </section>
 
 <!-- HANDOFF -->
@@ -427,6 +441,7 @@
     <div class="bigscore" id="crScore">0%</div>
     <div class="starsline" id="crStars"></div>
     <img class="thumb" id="crImg" alt="Your drawing">
+    <div class="versus" id="crVs" hidden></div>
     <div id="crTop" style="width:100%"></div>
     <p class="lede" id="crInfo" style="text-align:center"></p>
     <div class="xpbox" id="crXP" hidden></div>
@@ -559,6 +574,7 @@
 <script src="js/multi.js"></script>
 <script src="js/safety.js"></script>
 <script src="js/game.js"></script>
+<script src="js/duel.js"></script>
 <script src="js/tutorial.js"></script>
 <script src="js/app.js"></script>
 <script src="js/nav.js"></script>

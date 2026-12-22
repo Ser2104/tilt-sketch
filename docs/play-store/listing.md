@@ -37,6 +37,7 @@ AN AI THAT TALKS
 
 PLAY YOUR WAY
 • Daily challenge with a shared leaderboard and a streak to keep alive
+• Endless mode: 3 lives, how many can you draw?
 • 40 levels on a path map across 5 worlds
 • 30 guided drawings to trace line by line, with no time limit
 • Level up, earn 14 trophies and unlock new brush colors
@@ -44,6 +45,7 @@ PLAY YOUR WAY
 • A quick tutorial gets you drawing in 30 seconds
 
 PLAY WITH FRIENDS
+• Send a challenge link: your friend tries to beat your score, even without the app
 • Solo: everyone draws the same object, best score wins
 • Teams: draw for 10 seconds, pass the phone, a teammate continues
 • Impostor: one player secretly gets a different object; find them
@@ -92,6 +94,7 @@ UNA IA QUE HABLA
 
 JUEGA A TU MANERA
 • Reto diario con ranking compartido y una racha que mantener
+• Modo sin fin: 3 vidas, ¿cuántos puedes dibujar?
 • 40 niveles en un mapa con 5 mundos
 • 30 dibujos guiados para trazar línea por línea, sin límite de tiempo
 • Sube de nivel, gana 14 trofeos y desbloquea nuevos colores de pincel
@@ -99,6 +102,7 @@ JUEGA A TU MANERA
 • Un tutorial rápido te pone a dibujar en 30 segundos
 
 JUEGA CON AMIGOS
+• Manda un reto por enlace: tu amigo intenta superar tu puntaje, incluso sin la app
 • Solo: todos dibujan lo mismo y gana el mejor puntaje
 • Equipos: dibuja 10 segundos, pasa el teléfono y tu compañero continúa
 • Impostor: un jugador recibe en secreto otro objeto; descúbrelo

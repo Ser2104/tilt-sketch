@@ -201,6 +201,7 @@ html.high-contrast{--bg:#FFFFFF;--surface:#FFFFFF;--ink:#000000;--muted:#1F2A3A;
 .lvgrid.gd{grid-template-columns:repeat(3,1fr)}
 .lvgrid.gd img{width:64px;height:64px;border-radius:8px}
 #cGuided{border-color:var(--go)}
+#cEndless{grid-column:1/-1}
 .lv.locked img{opacity:.35;filter:grayscale(1)}
 .ranklist li.patient{grid-template-columns:1fr auto}
 .ptopen{border:0;background:none;text-align:left;display:flex;flex-direction:column;gap:2px;padding:0;color:inherit;min-width:0}
@@ -243,6 +244,11 @@ details.panel[open]>summary::after{content:"−"}
 .examples{display:flex;gap:8px;justify-content:center}
 .examples svg{border-radius:12px;border:1px solid var(--line);background:#fff}
 .lvband,.lvart{display:none}
+.versus{display:grid;grid-template-columns:1fr 1fr;gap:12px;width:100%}
+.versus[hidden]{display:none}
+.versus figure{margin:0;min-width:0;font-weight:800;text-align:center}
+.versus img{width:100%;aspect-ratio:1;box-sizing:border-box;border-radius:16px;border:1px solid var(--line);background:#fff}
+.duelrow{flex-wrap:nowrap}.duelrow .btn{flex:1;min-width:0}
 .sheet{border:0;border-radius:22px;padding:20px;width:min(92vw,400px);box-sizing:border-box;max-height:90vh;overflow:auto;background:var(--surface);color:var(--ink);line-height:1.45}
 .sheet::backdrop{background:rgb(20 8 50 / .65)}
 .sheet[open]{display:flex;flex-direction:column;gap:12px}
