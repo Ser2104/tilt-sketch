@@ -3,7 +3,7 @@ const A11Y={bigText:false,contrast:false,voice:false,bigPen:false};
 try{Object.assign(A11Y,JSON.parse(localStorage.getItem("ts-a11y")||"{}"))}catch(_){}
 function applyA11y(){
   const r=document.documentElement;
-  r.classList.toggle("big-text",A11Y.bigText);r.classList.toggle("high-contrast",A11Y.contrast);r.classList.toggle("big-pen",A11Y.bigPen);
+  r.classList.toggle("big-text",A11Y.bigText);r.classList.toggle("high-contrast",A11Y.contrast);r.classList.toggle("big-pen",A11Y.bigPen);$("#theme").media=A11Y.contrast?"not all":"screen";
   document.querySelectorAll("[data-a11y]").forEach(b=>b.setAttribute("aria-pressed",!!A11Y[b.dataset.a11y]));
   try{localStorage.setItem("ts-a11y",JSON.stringify(A11Y))}catch(_){}
 }

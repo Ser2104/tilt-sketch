@@ -3,6 +3,6 @@
   "appName": "Tilt Sketch",
   "webDir": "www",
   "android": {
-    "backgroundColor": "#E9F0F4"
+    "backgroundColor": "#5A35F0"
   }
 }

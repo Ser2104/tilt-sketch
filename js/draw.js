@@ -2,8 +2,8 @@
 const cv=$("#cv"),ctx=cv.getContext("2d");
 const D={sheet:600,strokes:null,cur:null,color:COLORS[0],size:SIZES[1],pen:false,pos:{x:.5,y:.5},tgt:{x:.5,y:.5},state:"idle",t0:0,samples:[],template:null,steady:false,dur:10,base:0,mark:null,onEnd:null,px:300,raf:0};
 function paintPaper(c,n,grid,lw=1){c.fillStyle="#fff";c.fillRect(0,0,n,n);if(!grid)return;
-  c.lineWidth=lw;for(let i=1;i<10;i++){const p=Math.round(i*n/10)+.5;c.strokeStyle=i===5?"#A9C2D6":"#E1EBF2";c.beginPath();c.moveTo(p,0);c.lineTo(p,n);c.moveTo(0,p);c.lineTo(n,p);c.stroke()}
-  c.fillStyle="#A9C2D6";c.beginPath();c.arc(n/2,n/2,3,0,7);c.fill()}
+  c.lineWidth=lw;for(let i=1;i<10;i++){const p=Math.round(i*n/10)+.5;c.strokeStyle=i===5?"#CDBEFF":"#EFEAFF";c.beginPath();c.moveTo(p,0);c.lineTo(p,n);c.moveTo(0,p);c.lineTo(n,p);c.stroke()}
+  c.fillStyle="#CDBEFF";c.beginPath();c.arc(n/2,n/2,3,0,7);c.fill()}
 function drawStroke(c,s,n){if(!s.pts.length)return;c.strokeStyle=s.c;c.lineWidth=Math.max(1,s.w*n);c.lineCap=c.lineJoin="round";c.beginPath();
   const p=s.pts;c.moveTo(p[0][0]*n,p[0][1]*n);if(p.length===1)c.lineTo(p[0][0]*n+.1,p[0][1]*n);
   for(let i=1;i<p.length-1;i++){const mx=(p[i][0]+p[i+1][0])/2,my=(p[i][1]+p[i+1][1])/2;c.quadraticCurveTo(p[i][0]*n,p[i][1]*n,mx*n,my*n)}
@@ -12,22 +12,22 @@ function render(){
   const k=devicePixelRatio,w=cv.width,h=cv.height,W=D.sheet*k,ox=Math.round(w/2-D.pos.x*W),oy=Math.round(h/2-D.pos.y*W);
   const cam=!$("#camv").hidden;
   if(cam){ctx.clearRect(0,0,w,h);ctx.save();ctx.translate(ox,oy);ctx.fillStyle="rgba(255,255,255,.5)";ctx.fillRect(0,0,W,W);ctx.strokeStyle="rgba(255,255,255,.95)";ctx.lineWidth=2*k;ctx.strokeRect(0,0,W,W)}
-  else{ctx.fillStyle="#C9D6E0";ctx.fillRect(0,0,w,h);ctx.fillStyle="rgba(19,33,60,.16)";ctx.fillRect(ox+4*k,oy+6*k,W,W);ctx.save();ctx.translate(ox,oy);paintPaper(ctx,W,true,k)}
+  else{ctx.fillStyle="#3CCBF4";ctx.fillRect(0,0,w,h);ctx.fillStyle="#1597C2";ctx.fillRect(ox,oy+8*k,W,W);ctx.save();ctx.translate(ox,oy);paintPaper(ctx,W,true,k)}
   if(D.template)drawTemplate(ctx,D.template,W,k);
   for(const s of D.strokes||[])drawStroke(ctx,s,W);
-  if(D.mark){ctx.strokeStyle="#FF5A36";ctx.lineWidth=2.5*k;ctx.setLineDash([6*k,5*k]);ctx.beginPath();ctx.arc(D.mark[0]*W,D.mark[1]*W,16*k,0,7);ctx.stroke();ctx.setLineDash([])}
+  if(D.mark){ctx.strokeStyle="#FF3D8B";ctx.lineWidth=2.5*k;ctx.setLineDash([6*k,5*k]);ctx.beginPath();ctx.arc(D.mark[0]*W,D.mark[1]*W,16*k,0,7);ctx.stroke();ctx.setLineDash([])}
   ctx.restore();
   const cx=w/2,cy=h/2,r=13*k;
   ctx.strokeStyle="rgba(19,33,60,.35)";ctx.lineWidth=1.5*k;ctx.beginPath();
   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(cx+dx*(r+5*k),cy+dy*(r+5*k));ctx.lineTo(cx+dx*(r+22*k),cy+dy*(r+22*k))}ctx.stroke();
-  ctx.strokeStyle=D.pen?"#14946C":"#13213C";ctx.lineWidth=3*k;ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.stroke();
+  ctx.beginPath();ctx.arc(cx,cy,r,0,7);ctx.strokeStyle="#fff";ctx.lineWidth=7*k;ctx.stroke();ctx.strokeStyle=D.pen?"#0B9A5B":"#FF3D8B";ctx.lineWidth=4*k;ctx.stroke();
   ctx.fillStyle=D.color==="eraser"?"#bbb":D.color;ctx.beginPath();ctx.arc(cx,cy,Math.max(2.5*k,D.size*W/2),0,7);ctx.fill();
   const m=72*k,mx=w-m-10*k,my=10*k;
-  ctx.fillStyle="rgba(19,33,60,.2)";ctx.fillRect(mx+2*k,my+3*k,m,m);
+  ctx.fillStyle="rgba(42,20,88,.25)";ctx.fillRect(mx,my+4*k,m,m);
   ctx.save();ctx.translate(mx,my);paintPaper(ctx,m,false);if(D.template)drawTemplate(ctx,D.template,m,k*.35,true);for(const s of D.strokes||[])drawStroke(ctx,{...s,w:Math.max(s.w,.02)},m);
-  const vw=w/W*m,vh=h/W*m;ctx.strokeStyle="#3A86FF";ctx.lineWidth=1.5*k;ctx.strokeRect(D.pos.x*m-vw/2,D.pos.y*m-vh/2,vw,vh);
-  ctx.fillStyle=D.pen?"#14946C":"#FF5A36";ctx.beginPath();ctx.arc(D.pos.x*m,D.pos.y*m,3*k,0,7);ctx.fill();
-  ctx.strokeStyle="#9FB3C4";ctx.lineWidth=k;ctx.strokeRect(0,0,m,m);ctx.restore();
+  const vw=w/W*m,vh=h/W*m;ctx.strokeStyle="#FF3D8B";ctx.lineWidth=2*k;ctx.strokeRect(D.pos.x*m-vw/2,D.pos.y*m-vh/2,vw,vh);
+  ctx.fillStyle=D.pen?"#0B9A5B":"#FF3D8B";ctx.beginPath();ctx.arc(D.pos.x*m,D.pos.y*m,3*k,0,7);ctx.fill();
+  ctx.strokeStyle="#5A35F0";ctx.lineWidth=2.5*k;ctx.strokeRect(0,0,m,m);ctx.restore();
 }
 function drawTemplate(c,t,W,k,mini){const all=t.strokes||[t.pts];if(!all.length)return;c.lineCap=c.lineJoin="round";
   const cov=t.cov||[],cur=t.cur??0,path=p=>{c.beginPath();c.moveTo(p[0][0]*W,p[0][1]*W);p.forEach(q=>c.lineTo(q[0]*W,q[1]*W))};
@@ -36,8 +36,8 @@ function drawTemplate(c,t,W,k,mini){const all=t.strokes||[t.pts];if(!all.length)
     c.strokeStyle=done?"rgba(20,148,108,.6)":active||mini?"rgba(58,134,255,.8)":"rgba(58,134,255,.35)";c.lineWidth=Math.max(1,2*k);if(!mini)c.setLineDash([7*k,6*k]);path(p);c.stroke();c.setLineDash([])});
   if(mini)return;
   const p=all[Math.min(cur,all.length-1)];if(!p||p.length<2)return;
-  c.fillStyle="#14946C";c.beginPath();c.arc(p[0][0]*W,p[0][1]*W,9*k,0,7);c.fill();
-  const e=p[p.length-1];c.strokeStyle="#FF5A36";c.lineWidth=3*k;c.beginPath();c.arc(e[0]*W,e[1]*W,9*k,0,7);c.stroke();
+  c.fillStyle="#0B9A5B";c.beginPath();c.arc(p[0][0]*W,p[0][1]*W,9*k,0,7);c.fill();
+  const e=p[p.length-1];c.strokeStyle="#FF3D8B";c.lineWidth=3*k;c.beginPath();c.arc(e[0]*W,e[1]*W,9*k,0,7);c.stroke();
   const i=Math.min(p.length-1,Math.max(1,Math.floor(p.length*.15))),a=Math.atan2(p[i][1]-p[i-1][1],p[i][0]-p[i-1][0]),x=p[i][0]*W,y=p[i][1]*W;
   c.fillStyle="rgba(58,134,255,.9)";c.beginPath();c.moveTo(x+Math.cos(a)*10*k,y+Math.sin(a)*10*k);c.lineTo(x+Math.cos(a+2.5)*8*k,y+Math.sin(a+2.5)*8*k);c.lineTo(x+Math.cos(a-2.5)*8*k,y+Math.sin(a-2.5)*8*k);c.fill()}
 function updateTemplateProgress(){const t=D.template;if(!t)return;t.cov=Motor.strokeCoverage(D.strokes,t);const n=t.cov.length;let cur=t.cov.findIndex(v=>v<.85);t.cur=cur<0?n-1:cur;
@@ -110,7 +110,7 @@ function fitStrokes(strokes){const pts=strokes.filter(s=>s.c!=="#FFFFFF").flatMa
 function snapshot(strokes,n=512,type="dataURL",fit=false){if(fit)strokes=fitStrokes(strokes);const c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d");paintPaper(x,n,false);strokes.forEach(s=>drawStroke(x,s,n));
   return type==="blob"?new Promise(r=>c.toBlob(r,"image/png")):type==="jpeg"?c.toDataURL("image/jpeg",.72):c.toDataURL("image/png")}
 function thumbWithMark(strokes,mark){const n=320,c=document.createElement("canvas");c.width=c.height=n;const x=c.getContext("2d");paintPaper(x,n,true);strokes.forEach(s=>drawStroke(x,s,n));
-  if(mark){x.strokeStyle="#FF5A36";x.lineWidth=3;x.beginPath();x.arc(mark[0]*n,mark[1]*n,12,0,7);x.stroke()}return c.toDataURL()}
+  if(mark){x.strokeStyle="#FF3D8B";x.lineWidth=3;x.beginPath();x.arc(mark[0]*n,mark[1]*n,12,0,7);x.stroke()}return c.toDataURL()}
 
 /* ---------- Handoff ---------- */
 function refFor(word){const h=FIG.HINTS[word];return h?{emoji:h[0],tip:h[1],examples:typeof EXAMPLES!=="undefined"?EXAMPLES[word]:null}:null}

@@ -40,7 +40,7 @@ function aiComment(r,word){
 function confetti(n=140){
   if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
   const c=document.createElement("canvas");c.className="confetti";c.width=innerWidth*devicePixelRatio;c.height=innerHeight*devicePixelRatio;document.body.append(c);
-  const x=c.getContext("2d"),cols=["#FF5A36","#14946C","#3A86FF","#E8A317","#8338EC","#FF4FA3"],W=c.width,H=c.height,k=devicePixelRatio;
+  const x=c.getContext("2d"),cols=["#FF3D8B","#3DDC84","#3CCBF4","#FFD21F","#8A4DFF","#FF9440"],W=c.width,H=c.height,k=devicePixelRatio;
   const P=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14*k,vy:(-Math.random()*16-6)*k,r:Math.random()*6.3,vr:(Math.random()-.5)*.4,s:(5+Math.random()*6)*k,c:cols[Math.random()*cols.length|0]}));
   const t0=performance.now();
   (function f(now){x.clearRect(0,0,W,H);const age=(now-t0)/1000;

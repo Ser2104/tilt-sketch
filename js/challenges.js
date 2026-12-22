@@ -33,7 +33,7 @@ async function judgeOne(word,strokes){
 function playChallenge({word,time,label,onScore}){
   handoff({label,who:up(word),ref:refFor(word),info:`You have ${time} seconds. Draw it so the AI can recognize it. Only the shape counts, not the colors.`,hint:S.ctrl==="look"?"Hold the phone up like a camera before you tap.":"Hold the phone comfortably before you tap.",go:"Start drawing",
     onGo:()=>startDraw({who:label,word,strokes:[],dur:time,ref:refFor(word)?.emoji,live:true,onEnd:async()=>{const strokes=D.strokes.slice();showWait({title:"The AI is looking at your drawing",sub:"",chips:[]});
-      const r=await judgeOne(word,strokes);CR_OFFER={word,strokes,r};CR_TOP=r;onScore(r,snapshot(strokes,240))},onError:()=>show("s-home")})});
+      const r=await judgeOne(word,strokes);CR_OFFER={word,strokes,r};CR_TOP=r;onScore(r,snapshot(strokes,480,"dataURL",true))},onError:()=>show("s-home")})});
 }
 let CR_OFFER=null,CR_TOP=null;
 function showChallengeResult({label,title,score,img,info,starsN,actions}){
@@ -71,9 +71,12 @@ function openLevels(){
   const path=to=>P.slice(0,to+1).map((p,i)=>i?seg(P[i-1],p):`M${p.x} ${p.y}`).join("");
   const reached=Math.min(st.unlocked,N-1);
   const nodes=LEVEL_LIST.map((l,k)=>{const w=WORLDS[l.world],open=k<=st.unlocked,b=st.best[k],cls=["lv",open?"":"locked",b!=null&&starsFor(b,l.pass)?"done":"",k===st.unlocked?"cur":""].join(" ");
-    return`<button class="${cls}" data-k="${k}" ${open?"":"disabled"} style="left:${P[k].x}%;top:${P[k].y}px" aria-label="Level ${k+1}: ${open?esc(l.word):"locked"}"><b>${open?k+1:"🔒"}</b><span>${open?esc(l.word):""}</span><i>${b!=null?stars(starsFor(b,l.pass)):""}</i></button>`}).join("");
+    return`<button class="${cls}" data-k="${k}" data-w="${l.world}" ${open?"":"disabled"} style="left:${P[k].x}%;top:${P[k].y}px" aria-label="Level ${k+1}: ${open?esc(l.word):"locked"}"><b>${open?k+1:"🔒"}</b><span>${open?esc(l.word):""}</span><i>${b!=null?stars(starsFor(b,l.pass)):""}</i></button>`}).join("");
   const banners=WORLDS.map((w,wi)=>`<div class="lvworld" style="top:${P[wi*8].y+82}px"><b>World ${wi+1} · ${esc(w.name)}</b><span>${w.time} s · pass ${w.pass}%</span></div>`).join("");
-  $("#lvWorlds").innerHTML=`<div class="lvmap" style="height:${H}px"><svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path(N-1)}" class="lvroad"/><path d="${path(reached)}" class="lvdone"/></svg><div class="lvgoal" style="top:${pad/2-20}px">🏆</div>${banners}${nodes}</div>`;
+  const edge=wi=>wi<WORLDS.length?P[wi*8].y+82:0;
+  const bands=WORLDS.map((w,wi)=>{const top=edge(wi+1),bottom=wi?edge(wi):H;return`<div class="lvband${wi?"":" last"}" data-w="${wi}" style="top:${top}px;height:${bottom-top}px"></div>`}).reverse().join("");
+  const art=LEVEL_LIST.map((l,k)=>{const on=k<=st.unlocked;return`<div class="lvart${on?" on":""}" style="left:${P[k].x>50?17:83}%;top:${P[k].y+8}px;--r:${k*47%360}deg" aria-hidden="true">${on&&FIG.HINTS[l.word]?FIG.HINTS[l.word][0]:""}</div>`}).join("");
+  $("#lvWorlds").innerHTML=`<div class="lvmap" style="height:${H}px">${bands}${art}<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path(N-1)}" class="lvroad"/><path d="${path(reached)}" class="lvdone"/></svg><div class="lvgoal" style="top:${pad/2-20}px">🏆</div>${banners}${nodes}</div>`;
   show("s-levels");
   const cur=$("#lvWorlds .lv.cur")||(st.unlocked>=N?$("#lvWorlds .lvgoal"):$("#lvWorlds .lv[data-k='0']"));if(cur)cur.scrollIntoView({block:"center"});
   const nx=Math.min(st.unlocked,N-1),pb=$("#lvPlay");pb.textContent=st.unlocked>=N?`Play again: level 1`:`Play level ${nx+1}: ${LEVEL_LIST[nx].word}`;

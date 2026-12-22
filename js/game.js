@@ -65,9 +65,9 @@ const Game=(()=>{
   async function shareDrawing({word,score,strokes,img,label}){
     const W=1080,H=1350,c=document.createElement("canvas");c.width=W;c.height=H;const x=c.getContext("2d");
     try{await document.fonts.ready}catch(_){}
-    x.fillStyle="#13213C";x.fillRect(0,0,W,H);x.textAlign="center";
-    x.fillStyle="#E9F0F4";x.font="88px Bungee, Impact, sans-serif";x.fillText("TILT SKETCH",W/2,140);
-    x.fillStyle="#BFD0DE";x.font="600 38px Figtree, Arial, sans-serif";x.fillText(I18N.t(label),W/2,200);
+    x.fillStyle="#5A35F0";x.fillRect(0,0,W,H);x.textAlign="center";
+    x.fillStyle="#FFD21F";x.font="88px Bungee, Impact, sans-serif";x.fillText("TILT SKETCH",W/2,140);
+    x.fillStyle="#E4DCFF";x.font="600 38px Figtree, Arial, sans-serif";x.fillText(I18N.t(label),W/2,200);
     const P={x:150,y:250,s:780};x.fillStyle="#FFFFFF";x.beginPath();x.roundRect(P.x,P.y,P.s,P.s,36);x.fill();
     const ink=(strokes||[]).filter(s=>s.c!=="#FFFFFF"&&s.pts.length);
     if(ink.length){const xs=ink.flatMap(s=>s.pts.map(p=>p[0])),ys=ink.flatMap(s=>s.pts.map(p=>p[1]));
@@ -75,9 +75,9 @@ const Game=(()=>{
       x.save();x.beginPath();x.rect(P.x,P.y,P.s,P.s);x.clip();x.translate(P.x+P.s/2-(x0+bw/2)*u,P.y+P.s/2-(y0+bh/2)*u);x.lineCap=x.lineJoin="round";
       for(const s of strokes){if(!s.pts.length)continue;x.strokeStyle=s.c;x.lineWidth=Math.max(4,s.w*u*.8);x.beginPath();s.pts.forEach((p,i)=>i?x.lineTo(p[0]*u,p[1]*u):x.moveTo(p[0]*u,p[1]*u));x.stroke()}x.restore()}
     else if(img){const im=new Image();im.src=img;await im.decode().catch(()=>{});x.drawImage(im,P.x+40,P.y+40,P.s-80,P.s-80)}
-    x.fillStyle="#E9F0F4";x.font="800 52px Figtree, Arial, sans-serif";x.fillText(I18N.t(word).toUpperCase(),W/2,1110);
-    x.fillStyle="#FF5A36";x.font="120px Bungee, Impact, sans-serif";x.fillText(score+"%",W/2,1235);
-    x.fillStyle="#8FA3BA";x.font="600 32px Figtree, Arial, sans-serif";x.fillText(I18N.t("Can you beat me?")+" ser2104.github.io/tilt-sketch",W/2,1305);
+    x.fillStyle="#FFFFFF";x.font="800 52px Figtree, Arial, sans-serif";x.fillText(I18N.t(word).toUpperCase(),W/2,1110);
+    x.fillStyle="#FFD21F";x.font="120px Bungee, Impact, sans-serif";x.fillText(score+"%",W/2,1235);
+    x.fillStyle="#E4DCFF";x.font="600 32px Figtree, Arial, sans-serif";x.fillText(I18N.t("Can you beat me?")+" ser2104.github.io/tilt-sketch",W/2,1305);
     const blob=await new Promise(r=>c.toBlob(r,"image/png"));
     const text=I18N.t(`I drew "${word}" in Tilt Sketch and scored ${score}%. Can you beat me?`)+" "+PUBLIC_URL;
     const ok=await shareBlob(blob,text);if(ok){const s=st(),d=todayUTC();if(s.shareDay!==d){s.shareDay=d;save(s);award({share:true,xp:15})}}return ok}

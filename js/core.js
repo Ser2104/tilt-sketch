@@ -5,7 +5,7 @@ const AMBIGUOUS=new Set(["moon","cloud","lightning","snake","pencil","candle","d
   "sun","star","tree","flower","cup","light bulb","sword","angel","mermaid","dragon","watermelon","hammer","dog"]);
 const WORDS=Object.keys(TARGETS).filter(w=>!AMBIGUOUS.has(w));
 const PAIRS=[["cat","dog"],["apple","pear"],["sun","star"],["guitar","violin"],["mug","wine glass"],["bicycle","motorbike"],["airplane","bird"],["house","castle"],["ice cream","cake"],["shoe","sock"],["moon","banana"],["tree","palm tree"],["rocket","airplane"],["clock","compass"],["fish","whale"],["hat","helmet"],["key","lock"],["sailboat","submarine"],["snake","worm"],["umbrella","beach umbrella"]];
-const COLORS=["#13213C","#E63946","#F4A261","#2A9D8F","#3A86FF","#8338EC","#6B4226"];
+const COLORS=["#13213C","#FF2E4C","#FF8A1F","#12B76A","#1F8BFF","#8B3DFF","#8A4B22"];
 const SIZES=[.004,.008,.015];
 const MIN={solo:2,teams:4,impostor:4};
 const DEF_T={solo:15,teams:10,impostor:10};
