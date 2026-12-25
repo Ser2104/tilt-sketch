@@ -17,6 +17,7 @@ function render(){
   for(const s of D.strokes||[])drawStroke(ctx,s,W);
   if(D.mark){ctx.strokeStyle="#FF3D8B";ctx.lineWidth=2.5*k;ctx.setLineDash([6*k,5*k]);ctx.beginPath();ctx.arc(D.mark[0]*W,D.mark[1]*W,16*k,0,7);ctx.stroke();ctx.setLineDash([])}
   ctx.restore();
+  if(S.input==="finger")return;
   const cx=w/2,cy=h/2,r=13*k;
   ctx.strokeStyle="rgba(19,33,60,.35)";ctx.lineWidth=1.5*k;ctx.beginPath();
   for(const[dx,dy]of[[1,0],[-1,0],[0,1],[0,-1]]){ctx.moveTo(cx+dx*(r+5*k),cy+dy*(r+5*k));ctx.lineTo(cx+dx*(r+22*k),cy+dy*(r+22*k))}ctx.stroke();
@@ -56,7 +57,7 @@ function loop(now){
   else if(D.state==="run"){const left=Math.max(0,D.dur-(now-D.t0)/1000);$("#dClock").textContent=Math.ceil(left);$("#dClock").classList.toggle("low",left<=3);
     const bar=$("#dBar");bar.style.transform=`scaleX(${left/D.dur})`;bar.style.background=left<=3?"var(--accent)":"var(--go)";if(left<=0)endTurn()}
   render();D.raf=requestAnimationFrame(loop)}
-function fit(){const st=$("#stage").getBoundingClientRect();const w=Math.max(120,st.width),h=Math.max(120,st.height);cv.width=Math.round(w*devicePixelRatio);cv.height=Math.round(h*devicePixelRatio);D.sheet=arMode()?w*degPerSheet()/FOV_W:(D.zoom||ZOOM)*Math.min(w,h)}
+function fit(){const st=$("#stage").getBoundingClientRect();const w=Math.max(120,st.width),h=Math.max(120,st.height);cv.width=Math.round(w*devicePixelRatio);cv.height=Math.round(h*devicePixelRatio);D.sheet=S.input==="finger"?.96*Math.min(w,h):arMode()?w*degPerSheet()/FOV_W:(D.zoom||ZOOM)*Math.min(w,h)}
 new ResizeObserver(()=>{if(!$("#s-draw").hidden)fit()}).observe($("#stage"));
 
 $("#swatches").innerHTML=COLORS.map((c,i)=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="Color ${i+1}" aria-pressed="${i===0}"></button>`).join("")+`<button class="sw eraser" data-c="eraser" aria-label="Eraser" aria-pressed="false"></button>`;
@@ -72,8 +73,9 @@ pen.addEventListener("pointerdown",e=>{e.preventDefault();if(S.lock){D.pen?penUp
 ["pointerup","pointercancel"].forEach(t=>pen.addEventListener(t,()=>{if(!S.lock&&D.pen)penUp()}));
 pen.addEventListener("contextmenu",e=>e.preventDefault());
 let drag=null;
-cv.addEventListener("pointerdown",e=>{if(S.input!=="finger")return;cv.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];penDown(D.pos.x,D.pos.y)});
-cv.addEventListener("pointermove",e=>{if(S.input!=="finger"||!drag)return;D.pos.x=Math.min(1,Math.max(0,D.pos.x+(e.clientX-drag[0])/D.sheet));D.pos.y=Math.min(1,Math.max(0,D.pos.y+(e.clientY-drag[1])/D.sheet));drag=[e.clientX,e.clientY];if(D.pen)addPoint(D.pos.x,D.pos.y)});
+const onSheet=e=>{const r=cv.getBoundingClientRect(),c=v=>Math.min(1,Math.max(0,v));return[c(D.pos.x+(e.clientX-r.left-r.width/2)/D.sheet),c(D.pos.y+(e.clientY-r.top-r.height/2)/D.sheet)]};
+cv.addEventListener("pointerdown",e=>{if(S.input!=="finger"||D.state!=="run")return;e.preventDefault();cv.setPointerCapture(e.pointerId);drag=true;penDown(...onSheet(e))});
+cv.addEventListener("pointermove",e=>{if(S.input!=="finger"||!drag||!D.pen)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const q of l.length?l:[e])addPoint(...onSheet(q))});
 ["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,()=>{if(S.input==="finger"){drag=null;if(D.pen)penUp()}}));
 
 let wake=null;async function keepAwake(){try{wake=await navigator.wakeLock.request("screen")}catch(_){}}
@@ -90,7 +92,7 @@ function startDraw({tutorial=false,who,word,strokes,dur,mark,onEnd,onError=null,
   const cv2=$("#camv"),useCam=S.cam&&camStream&&camStream.active;cv2.hidden=!useCam;if(useCam){cv2.srcObject=camStream;cv2.play().catch(()=>{})}
   else if(S.cam)startCam().then(ok=>{if(ok&&D.state!=="idle"&&!$("#s-draw").hidden){cv2.hidden=false;cv2.srcObject=camStream;cv2.play().catch(()=>{})}});
   show("s-draw");fit();
-  const a=mark||[.5,.5];D.pos={x:a[0],y:a[1]};calibrate(a[0],a[1]);
+  const a=S.input==="finger"?[.5,.5]:mark||[.5,.5];D.pos={x:a[0],y:a[1]};calibrate(a[0],a[1]);
   D.state="count";cancelAnimationFrame(D.raf);D.raf=requestAnimationFrame(loop);
   let n=3;const over=$("#dOver");
   const tick=()=>{if(n>0){over.innerHTML=`<span>${n}</span>`;say(String(n));n--;setTimeout(tick,700)}else{over.innerHTML="";say("Go");SFX.go();D.state="run";D.t0=performance.now()}};tick();

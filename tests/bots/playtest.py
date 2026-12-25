@@ -93,7 +93,8 @@ def to_sheet(drawing, rng, wobble=True):
 
 async def new_page(b, name, errors, fresh_player=True, lang=None):
     ctx = await b.new_context(viewport={"width": 390, "height": 844}, device_scale_factor=2, accept_downloads=True)
-    init = "try{localStorage.setItem('ts-donate','false');localStorage.setItem('ts-fb-snooze',String(Date.now()))}catch(_){}"
+    # The bots draw by sending fake tilt events, so they play in tilt mode (finger is the default for people)
+    init = "try{localStorage.setItem('ts-donate','false');localStorage.setItem('ts-fb-snooze',String(Date.now()));localStorage.setItem('ts-input','\"gyro\"')}catch(_){}"
     if lang:
         init += f"try{{localStorage.setItem('ts-lang','{lang}')}}catch(_){{}}"
     if fresh_player:

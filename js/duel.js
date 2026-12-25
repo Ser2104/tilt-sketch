@@ -19,7 +19,7 @@ const Duel=(()=>{
   async function send(word,score,strokes){
     if(!(await Safety.terms()))return;
     const w=I18N.t(word),url=PUBLIC_URL+"#reto="+encode({word,score,name:playerName(),strokes});
-    const text=say2(`I drew "${w}" by moving my phone and the AI gave me ${score}%. Beat me: `,`Dibujé "${w}" moviendo mi celular y la IA me dio ${score}%. Supérame: `)+url;
+    const tilt=S.input==="gyro",text=(tilt?say2(`I drew "${w}" by moving my phone and the AI gave me ${score}%. Beat me: `,`Dibujé "${w}" moviendo mi celular y la IA me dio ${score}%. Supérame: `):say2(`I drew "${w}" and the AI gave me ${score}%. Beat me: `,`Dibujé "${w}" y la IA me dio ${score}%. Supérame: `))+url;
     try{const P=IS_APP&&window.Capacitor&&Capacitor.Plugins;if(P&&P.Share){await P.Share.share({text});return}if(navigator.share){await navigator.share({text});return}}catch(_){return}
     try{await navigator.clipboard.writeText(text);toast("<i>🔗</i><b>Link copied</b><span>Paste it in a chat with your friend.</span>")}catch(_){alertMsg(text)}}
 
@@ -39,14 +39,14 @@ const Duel=(()=>{
   /* Endless: three lives; each hit asks for a little more */
   let run=null;
   const best=()=>store.get("ts-endless",0);
-  function endless(){run={hits:0,lives:3,bag:[]};next()}
+  function endless(){run={hits:0,lives:3,bag:[],start:best()};next()}
   function next(){
     if(!run.bag.length)run.bag=shuffle(gameWords());
     const word=run.bag.pop(),pass=Math.min(60,40+run.hits*2),time=Math.max(14,22-Math.floor(run.hits/2)),hearts="❤️".repeat(run.lives);
     playChallenge({word,time,label:`Endless ${run.hits+1} · need ${pass}% · ${hearts}`,onScore:(r,img)=>{
       const hit=r.acc>=pass;if(hit)run.hits++;else run.lives--;const over=run.lives<=0,record=run.hits>best();if(record)store.set("ts-endless",run.hits);
       showChallengeResult({label:`Endless · ${"❤️".repeat(run.lives)||"💔"}`,title:over?`Game over: ${run.hits} in a run`:hit?`${run.hits} in a run!`:"You lost a life",score:r.acc,img,
-        info:over?(record&&run.hits?"New record!":`Your record is ${best()}.`):hit?"":`You needed ${pass}%.`,starsN:null,
+        info:over?(run.hits>run.start?"New record!":`Your record is ${best()}.`):hit?"":`You needed ${pass}%.`,starsN:null,
         actions:over?[{text:"Play again",fn:endless},{text:"Back to home",fn:()=>{renderChallengeCards();show("s-home")}}]:[{text:"Next drawing",fn:next},{text:"Back to home",fn:()=>{renderChallengeCards();show("s-home")}}]})}})}
   $("#cEndless").onclick=async()=>{if(await readyToDraw())endless()};
 

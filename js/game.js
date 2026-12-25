@@ -30,7 +30,7 @@ const Game=(()=>{
     const s=st(),before=levelOf(s.xp).n,dayU=todayUTC();s.bestBy=s.bestBy||{};
     /* Replays only pay full XP when they beat your best on that level or figure */
     const replay=!daily&&key!=null&&s.bestBy[key]!=null&&score<=s.bestBy[key];if(key!=null&&!daily)s.bestBy[key]=Math.max(s.bestBy[key]??-1,score);
-    const repeat=(daily&&s.dailyDay===dayU)||replay,gain=xp!=null?xp:repeat?5:10+Math.round(score*.9);
+    const repeat=(daily&&s.dailyDay===dayU)||replay,gain=xp!=null?xp:Math.round((repeat?5:10+Math.round(score*.9))*(S.input==="gyro"&&typeof TILT_BONUS!=="undefined"?TILT_BONUS:1));
     if(daily)s.dailyDay=dayU;
     if(party)s.party++;else if(share)s.shares++;else{s.draws++;s.best=Math.max(s.best,score)}
     if(daily)markDaily(s);
