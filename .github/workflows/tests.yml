@@ -45,6 +45,8 @@ jobs:
         run: bash tests/ci_run.sh tests/e2e_duel.py
       - name: Terms, reports and blocked players
         run: bash tests/ci_run.sh tests/e2e_safety.py
+      - name: Leaving a game at any moment
+        run: bash tests/ci_run.sh tests/e2e_exit.py
       - name: Drawing sharing and clinician dashboard
         run: bash tests/ci_run.sh tests/e2e_cloud.py
       - name: AI explanations, feedback and offline app

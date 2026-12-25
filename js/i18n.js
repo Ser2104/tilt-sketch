@@ -305,6 +305,7 @@ const I18N=(()=>{
     "Beat {}%":"Supera {1}%","Friend challenge":"Reto de un amigo","You won the challenge!":"¡Ganaste el reto!","So close. Try again!":"Estuviste cerca. ¡Otra vez!","Play more":"Seguir jugando","Challenge a friend":"Retar a un amigo",
     "Link copied":"Enlace copiado","Paste it in a chat with your friend.":"Pégalo en un chat con tu amigo.","Endless":"Sin fin","3 lives. How many can you draw?":"3 vidas. ¿Cuántos puedes dibujar?","Record: {}":"Récord: {1}","Endless {}":"Sin fin {1}",
     "Game over: {} in a run":"Fin del juego: {1} en esta partida","{} in a run!":"¡{1} en esta partida!","You lost a life":"Perdiste una vida","New record!":"¡Nuevo récord!","Your record is {}.":"Tu récord es {1}.","You needed {}%.":"Necesitabas {1}%.","Next drawing":"Siguiente dibujo",
+    "Draw a circle with your finger":"Dibuja un círculo con el dedo","Lift your finger to lift the pen.":"Levanta el dedo para levantar el lápiz.","Every game works the same way: draw with your finger and the AI guesses. Have fun!":"Todos los juegos funcionan igual: dibuja con el dedo y la IA adivina. ¡Diviértete!",
     "The host removed you from the room.":"El anfitrión te sacó de la sala."
   };
   const LC=new Map(Object.entries({...W,...D}).map(([k,v])=>[k.toLowerCase(),v]));

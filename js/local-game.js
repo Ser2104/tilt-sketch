@@ -24,13 +24,14 @@ function nextTurn(){
       onEnd:lp=>{t.it.last=lp;nextTurn()}})});
 }
 async function judge(){
-  const w=G.words[G.round];
+  const w=G.words[G.round],run=D.run;
   show("s-judge");$("#jErr").hidden=$("#jActions").hidden=true;$("#jAnim").hidden=false;
   $("#jTitle").textContent="The AI is looking at the drawings";$("#jMsg").textContent=`Which one looks most like "${w}"?`;
   while(AI.state==="wait")await new Promise(r=>setTimeout(r,200));
+  if(D.run!==run)return;
   if(AI.state!=="ok")return humanJudge();
-  try{const[r]=await Promise.all([aiJudge(w,G.items),new Promise(r=>setTimeout(r,1200))]);G.items.forEach((it,i)=>{it.guess=r[i].guess;it.acc=r[i].acc;it.why=explainShort(r[i]);if(G.mode==="solo"&&typeof Donate!=="undefined")Donate.send(w,it.strokes,r[i])});showRound()}
-  catch(e){
+  try{const[r]=await Promise.all([aiJudge(w,G.items),new Promise(r=>setTimeout(r,1200))]);if(D.run!==run)return;G.items.forEach((it,i)=>{it.guess=r[i].guess;it.acc=r[i].acc;it.why=explainShort(r[i]);if(G.mode==="solo"&&typeof Donate!=="undefined")Donate.send(w,it.strokes,r[i])});showRound()}
+  catch(e){if(D.run!==run)return;
     $("#jAnim").hidden=true;$("#jTitle").textContent="The AI could not analyze the drawings";
     $("#jErr").textContent="Try again, or score them yourselves.";$("#jErr").hidden=$("#jActions").hidden=false;
   }

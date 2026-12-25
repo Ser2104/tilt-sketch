@@ -5,16 +5,21 @@ const TUT_STEPS=[
   ["Now add a few rays around it","Make it a sun. Listen to what the AI guesses!"],
   ["The AI got it!","Tap Done to finish the tutorial."],
   ["Nice drawing!","Tap Done to finish the tutorial."]];
+/* The same steps when drawing with a finger: there is no phone to move and no button to hold */
+const TUT_FINGER=[
+  ["Draw a circle with your finger","Lift your finger to lift the pen."],
+  ["Draw a circle with your finger","Lift your finger to lift the pen."],...TUT_STEPS.slice(2)];
 var tutActive=null;
 function tutorialNeeded(){return S.input==="gyro"&&!store.get("ts-tut",false)&&!navigator.webdriver}
 function runTutorial(){
   if(tutActive)tutActive.cancel();
   return new Promise(done=>{
+    const steps=S.input==="finger"?TUT_FINGER:TUT_STEPS;
     let step=-1,poll=0,t0=0,p0=null,wait=0;
-    const set=i=>{if(i===step)return;step=i;$("#coachT").textContent=TUT_STEPS[i][0];$("#coachS").textContent=TUT_STEPS[i][1];$("#coach").hidden=false;if(i)SFX.guess();say(TUT_STEPS[i][0])};
+    const set=i=>{if(i===step)return;step=i;$("#coachT").textContent=steps[i][0];$("#coachS").textContent=steps[i][1];$("#coach").hidden=false;if(i)SFX.guess();say(steps[i][0])};
     const stop=()=>{clearInterval(poll);$("#coach").hidden=true;$("#coachSkip").onclick=null;store.set("ts-tut",true);tutActive=null};
     tutActive={cancel:()=>{stop();done(false)}};
-    const ready=()=>handoff({label:"Tutorial complete",who:"You're ready!",info:"Every game works the same way: aim, hold the button, draw. Have fun!",go:"Let's play",onGo:()=>done(true)});
+    const ready=()=>handoff({label:"Tutorial complete",who:"You're ready!",info:S.input==="finger"?"Every game works the same way: draw with your finger and the AI guesses. Have fun!":"Every game works the same way: aim, hold the button, draw. Have fun!",go:"Let's play",onGo:()=>done(true)});
     $("#coachSkip").onclick=()=>{stop();abortDraw();done(true)};
     startDraw({tutorial:true,who:"Tutorial",word:"sun",strokes:[],dur:0,live:true,onEnd:()=>{stop();ready()},onError:()=>{stop();done(true)}});
     set(0);
