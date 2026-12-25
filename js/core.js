@@ -11,7 +11,9 @@ const MIN={solo:2,teams:4,impostor:4};
 const DEF_T={solo:15,teams:10,impostor:10};
 const FOV_W=50;
 
-const S={mode:"solo",players:["Alex","Sam","Maya","Leo"],time:{...DEF_T},rounds:3,input:"gyro",gyro:"untested",lock:false,sens:22,ctrl:"look",disc:30,vote:30,cam:false};
+/* How you draw: with a finger (default, easy) or by tilting the phone (the challenge). Automated test browsers keep tilt, which they drive with fake orientation events. */
+const savedInput=(()=>{try{const v=JSON.parse(localStorage.getItem("ts-input"));return v==="finger"||v==="gyro"?v:null}catch(_){return null}})();
+const S={mode:"solo",players:["",""],time:{...DEF_T},rounds:3,input:savedInput||(navigator.webdriver?"gyro":"finger"),gyro:"untested",lock:false,sens:22,ctrl:"look",disc:30,vote:30,cam:false};
 const ZOOM=2.4;
 let G=null;
 

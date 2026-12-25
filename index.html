@@ -22,10 +22,11 @@
     <h1 data-noi18n>Tilt<br>Sketch</h1>
     <div class="headbtns"><button class="profchip" id="profChip" aria-label="Your profile"><span class="avatar" id="profAvatar" aria-hidden="true">?</span><i class="lvbadge" id="profLv" hidden></i><span id="profName" data-noi18n></span></button><button class="iconbtn" id="openSettings" aria-label="Settings">⚙︎</button></div>
   </header>
-  <p class="lede">Aim your phone to draw. An AI guesses what it is.</p>
+  <p class="lede">Draw something. An AI guesses what it is.</p>
+  <div class="inputpick"><div class="seg" id="inputSeg" role="group" aria-label="How to draw"><button data-in="finger" aria-pressed="true">✍️ Finger</button><button data-in="gyro" aria-pressed="false">📱 Tilt · challenge</button></div><p class="hint" id="inputHint"></p></div>
 
   <div class="tiles">
-    <button class="tile tile-play" id="tPlay"><b>Play with friends</b><span>Solo, Teams or Impostor, on one phone or many</span></button>
+    <button class="tile tile-play" id="tPlay"><b>Play with friends</b><span>Classic, Teams or Impostor, on one phone or many</span></button>
     <button class="ccard" id="cEndless"></button>
     <button class="ccard" id="cDaily"></button>
     <button class="ccard" id="cLevels"></button>
@@ -49,7 +50,7 @@
   <div class="stack host-only">
     <span class="label">Game mode</span>
     <div class="modes" id="modes">
-      <button class="mode" data-mode="solo" aria-pressed="true"><b>Solo</b><span>Everyone draws the same object. 3 rounds, best average wins.</span></button>
+      <button class="mode" data-mode="solo" aria-pressed="true"><b>Classic</b><span>Everyone draws the same object. 3 rounds, best average wins.</span></button>
       <button class="mode" data-mode="teams" aria-pressed="false"><b>Teams</b><span>One player draws for 10 s, passes the phone, and a teammate continues the same drawing.</span></button>
       <button class="mode" data-mode="impostor" aria-pressed="false"><b>Impostor</b><span>One player gets a similar object. Voting opens at 30 s to eliminate them.</span></button>
     </div>
@@ -180,7 +181,7 @@
     <p class="lede">Score to beat</p>
     <div class="bigscore" id="duScore"></div>
   </div>
-  <div class="foot"><button class="btn primary big" id="duGo">Accept the challenge</button><button class="btn" id="duHome">Back to home</button><p class="hint">You draw by moving your phone. An AI scores it.</p></div>
+  <div class="foot"><button class="btn primary big" id="duGo">Accept the challenge</button><button class="btn" id="duHome">Back to home</button><p class="hint">Draw it with your finger. An AI scores it.</p></div>
 </section>
 
 <!-- HANDOFF -->
@@ -288,9 +289,9 @@
     <button class="btn" id="lCopy" style="padding:9px 14px">Copy invite link</button>
   </div>
   <div class="panel">
-    <div class="setting"><span class="label" id="lCount">Players</span><span class="tag" id="lMode">Solo</span></div>
+    <div class="setting"><span class="label" id="lCount">Players</span><span class="tag" id="lMode">Classic</span></div>
     <p class="hint" id="lRules" style="text-align:left;margin:0"></p>
-    <div class="seg" id="lModes" hidden><button data-m="solo">Solo</button><button data-m="teams">Teams</button><button data-m="impostor">Impostor</button></div>
+    <div class="seg" id="lModes" hidden><button data-m="solo">Classic</button><button data-m="teams">Teams</button><button data-m="impostor">Impostor</button></div>
     <div class="plist" id="lPlayers"></div>
     <p class="hint" id="lMin" style="text-align:left"></p>
   </div>
@@ -577,6 +578,7 @@
 <script src="js/duel.js"></script>
 <script src="js/tutorial.js"></script>
 <script src="js/app.js"></script>
+<script src="js/input.js"></script>
 <script src="js/nav.js"></script>
 <script src="js/profile.js"></script>
 <script src="js/donate.js"></script>

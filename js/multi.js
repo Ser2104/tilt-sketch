@@ -94,7 +94,7 @@ function dropPlayer(id){
   NET.players.splice(i,1);NET.conns.delete(id);
   if(!H)hostLobby();else H.left&&H.left(id);
 }
-function modeName(m){return{solo:"Solo",teams:"Teams",impostor:"Impostor"}[m]}
+function modeName(m){return{solo:"Classic",teams:"Teams",impostor:"Impostor"}[m]}
 function hostLobby(){
   const teams=S.mode==="teams"?teamsOf(NET.players):null;
   const rules=S.mode==="impostor"?`${S.time.impostor} s to draw · ${S.disc} s discussion · ${S.vote} s to vote`:`${S.time[S.mode]} s per turn · ${S.rounds} round${S.rounds===1?"":"s"}`;
