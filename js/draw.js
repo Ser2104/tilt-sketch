@@ -1,6 +1,6 @@
 /* ---------- Drawing engine ---------- */
 const cv=$("#cv"),ctx=cv.getContext("2d");
-const D={sheet:600,strokes:null,cur:null,color:COLORS[0],size:SIZES[1],pen:false,pos:{x:.5,y:.5},tgt:{x:.5,y:.5},state:"idle",t0:0,samples:[],template:null,steady:false,dur:10,base:0,mark:null,onEnd:null,px:300,raf:0};
+const D={sheet:600,strokes:null,cur:null,color:COLORS[0],size:SIZES[1],pen:false,pos:{x:.5,y:.5},tgt:{x:.5,y:.5},state:"idle",t0:0,samples:[],template:null,steady:false,dur:10,base:0,mark:null,onEnd:null,px:300,raf:0,run:0};
 function paintPaper(c,n,grid,lw=1){c.fillStyle="#fff";c.fillRect(0,0,n,n);if(!grid)return;
   c.lineWidth=lw;for(let i=1;i<10;i++){const p=Math.round(i*n/10)+.5;c.strokeStyle=i===5?"#CDBEFF":"#EFEAFF";c.beginPath();c.moveTo(p,0);c.lineTo(p,n);c.moveTo(0,p);c.lineTo(n,p);c.stroke()}
   c.fillStyle="#CDBEFF";c.beginPath();c.arc(n/2,n/2,3,0,7);c.fill()}
@@ -51,7 +51,7 @@ function loop(now){
   if(S.input==="gyro"&&ori.b!=null){
     if(D.state==="count")calibrate(D.pos.x,D.pos.y);
     else{D.tgt=gyroTarget(now);D.pos.x+=(D.tgt.x-D.pos.x)*.6;D.pos.y+=(D.tgt.y-D.pos.y)*.6;if(D.pen)addPoint(D.pos.x,D.pos.y)}}
-  if(D.state==="run"){const r=S.input==="gyro"&&cal.raw?cal.raw:{x:D.pos.x*degPerSheet(),y:D.pos.y*degPerSheet()};D.samples.push({t:now,ax:r.x,ay:r.y,x:D.pos.x,y:D.pos.y,pen:D.pen?1:0})}
+  if(D.state==="run"){const q=S.input==="finger"&&D.tip||D.pos,r=S.input==="gyro"&&cal.raw?cal.raw:{x:q.x*degPerSheet(),y:q.y*degPerSheet()};D.samples.push({t:now,ax:r.x,ay:r.y,x:q.x,y:q.y,pen:D.pen?1:0})}
   if(D.state==="run"&&D.template&&now-(D.tplT||0)>220){D.tplT=now;updateTemplateProgress()}
   if(D.state==="run"&&!D.dur){const s=Math.floor((now-D.t0)/1000);$("#dClock").textContent=`${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}
   else if(D.state==="run"){const left=Math.max(0,D.dur-(now-D.t0)/1000);$("#dClock").textContent=Math.ceil(left);$("#dClock").classList.toggle("low",left<=3);
@@ -62,7 +62,7 @@ new ResizeObserver(()=>{if(!$("#s-draw").hidden)fit()}).observe($("#stage"));
 
 $("#swatches").innerHTML=COLORS.map((c,i)=>`<button class="sw" style="background:${c}" data-c="${c}" aria-label="Color ${i+1}" aria-pressed="${i===0}"></button>`).join("")+`<button class="sw eraser" data-c="eraser" aria-label="Eraser" aria-pressed="false"></button>`;
 $("#sizes").innerHTML=SIZES.map((s,i)=>`<button class="sz" data-s="${i}" aria-label="Pen size ${i+1}" aria-pressed="${i===1}"><i style="width:${6+i*6}px;height:${6+i*6}px"></i></button>`).join("");
-$("#swatches").onclick=e=>{const c=e.target.dataset.c;if(!c)return;D.color=c;document.querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",b===e.target));if(D.cur){const w=D.pen;penUp();if(w)penDown(D.pos.x,D.pos.y)}};
+$("#swatches").onclick=e=>{const c=e.target.dataset.c;if(!c)return;D.color=c;document.querySelectorAll(".sw").forEach(b=>b.setAttribute("aria-pressed",b===e.target));if(D.cur){const w=D.pen,q=S.input==="finger"&&D.tip||D.pos;penUp();if(w)penDown(q.x,q.y)}};
 $("#sizes").onclick=e=>{const b=e.target.closest(".sz");if(!b)return;D.size=SIZES[+b.dataset.s];document.querySelectorAll(".sz").forEach(x=>x.setAttribute("aria-pressed",x===b))};
 $("#undo").onclick=()=>{if(D.strokes&&D.strokes.length>D.base){if(D.cur)penUp();D.strokes.pop()}};
 function recenter(){const t=D.template,p=t?(t.strokes||[t.pts])[t.cur||0][0]:D.mark||[.5,.5];if(D.pen)penUp();calibrate(p[0],p[1]);const b=$("#recal");b.textContent="Centered";setTimeout(()=>b.textContent=D.template?"Back to start":"Recenter",900)}
@@ -72,17 +72,17 @@ const pen=$("#pen");
 pen.addEventListener("pointerdown",e=>{e.preventDefault();if(S.lock){D.pen?penUp():penDown(D.pos.x,D.pos.y)}else{pen.setPointerCapture(e.pointerId);penDown(D.pos.x,D.pos.y)}});
 ["pointerup","pointercancel"].forEach(t=>pen.addEventListener(t,()=>{if(!S.lock&&D.pen)penUp()}));
 pen.addEventListener("contextmenu",e=>e.preventDefault());
-let drag=null;
-const onSheet=e=>{const r=cv.getBoundingClientRect(),c=v=>Math.min(1,Math.max(0,v));return[c(D.pos.x+(e.clientX-r.left-r.width/2)/D.sheet),c(D.pos.y+(e.clientY-r.top-r.height/2)/D.sheet)]};
-cv.addEventListener("pointerdown",e=>{if(S.input!=="finger"||D.state!=="run")return;e.preventDefault();cv.setPointerCapture(e.pointerId);drag=true;penDown(...onSheet(e))});
-cv.addEventListener("pointermove",e=>{if(S.input!=="finger"||!drag||!D.pen)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const q of l.length?l:[e])addPoint(...onSheet(q))});
-["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,()=>{if(S.input==="finger"){drag=null;if(D.pen)penUp()}}));
+let drag=null,dragId=null;
+const onSheet=e=>{const r=cv.getBoundingClientRect(),c=v=>Math.min(1,Math.max(0,v));const x=c(D.pos.x+(e.clientX-r.left-r.width/2)/D.sheet),y=c(D.pos.y+(e.clientY-r.top-r.height/2)/D.sheet);D.tip={x,y};return[x,y]};
+cv.addEventListener("pointerdown",e=>{if(S.input!=="finger"||D.state!=="run"||drag)return;e.preventDefault();dragId=e.pointerId;cv.setPointerCapture(e.pointerId);drag=true;penDown(...onSheet(e))});
+cv.addEventListener("pointermove",e=>{if(S.input!=="finger"||!drag||!D.pen||e.pointerId!==dragId)return;const l=e.getCoalescedEvents?e.getCoalescedEvents():[];for(const q of l.length?l:[e])addPoint(...onSheet(q))});
+["pointerup","pointercancel"].forEach(t=>cv.addEventListener(t,e=>{if(S.input==="finger"&&e.pointerId===dragId){drag=null;if(D.pen)penUp()}}));
 
 let wake=null;async function keepAwake(){try{wake=await navigator.wakeLock.request("screen")}catch(_){}}
 
 function startDraw({tutorial=false,who,word,strokes,dur,mark,onEnd,onError=null,template=null,steady=false,hud=null,autoFinish=false,ref=null,zoom=null,live=false,liveFinish=false}){
   if(!tutorial&&typeof tutActive!=="undefined"&&tutActive)tutActive.cancel();
-  D.zoom=zoom;D.word=word;D.live=live;D.liveFinish=liveFinish;liveReset();
+  drag=null;D.tip=null;D.zoom=zoom;D.word=word;D.live=live;D.liveFinish=liveFinish;liveReset();
   D.tplHud=hud;D.autoFinish=autoFinish;$("#dRef").textContent=ref||"";$("#dRef").hidden=!ref;$("#dBar").parentElement.hidden=!dur;
   D.onError=onError;
   D.strokes=strokes;D.base=strokes.length;D.dur=dur;D.mark=mark||null;D.onEnd=onEnd;D.cur=null;D.pen=false;D.samples=[];D.template=template;D.steady=steady;
@@ -94,15 +94,16 @@ function startDraw({tutorial=false,who,word,strokes,dur,mark,onEnd,onError=null,
   show("s-draw");fit();
   const a=S.input==="finger"?[.5,.5]:mark||[.5,.5];D.pos={x:a[0],y:a[1]};calibrate(a[0],a[1]);
   D.state="count";cancelAnimationFrame(D.raf);D.raf=requestAnimationFrame(loop);
-  let n=3;const over=$("#dOver");
-  const tick=()=>{if(n>0){over.innerHTML=`<span>${n}</span>`;say(String(n));n--;setTimeout(tick,700)}else{over.innerHTML="";say("Go");SFX.go();D.state="run";D.t0=performance.now()}};tick();
+  let n=3;const over=$("#dOver"),run=++D.run;
+  const tick=()=>{if(D.run!==run)return;if(n>0){over.innerHTML=`<span>${n}</span>`;say(String(n));n--;setTimeout(tick,700)}else{over.innerHTML="";say("Go");SFX.go();D.state="run";D.t0=performance.now()}};tick();
 }
 function endTurn(msg){if(D.state!=="run")return;clearInterval(liveT);penUp();D.state="done";const m=typeof msg==="string"?msg:D.dur?"Time's up!":"Done!";$("#dOver").innerHTML=`<small>${m}</small>`;say(m);
   const last=[...D.strokes].reverse().find(s=>s.pts.length&&s.c!=="#FFFFFF");const lp=last?last.pts[last.pts.length-1]:(D.mark||null);
-  setTimeout(()=>{$("#dOver").innerHTML="";cancelAnimationFrame(D.raf);D.state="idle";camStop()
+  const run=D.run;setTimeout(()=>{if(D.run!==run)return;$("#dOver").innerHTML="";cancelAnimationFrame(D.raf);D.state="idle";camStop()
     try{D.onEnd&&D.onEnd(lp)}catch(e){console.error(e);D.onError?D.onError(e):show("s-home")}},900)}
 function camStop(){try{$("#camv").pause()}catch(_){}if(camStream){camStream.getTracks().forEach(t=>t.stop());camStream=null}}
-function abortDraw(){clearInterval(autoGo);clearInterval(liveT);if(typeof tutActive!=="undefined"&&tutActive)tutActive.cancel();if(D.state==="idle")return;penUp();cancelAnimationFrame(D.raf);D.state="idle";$("#dOver").innerHTML="";camStop()}
+/* D.run changes with every game started or left, so timers and AI answers from an old one are ignored */
+function abortDraw(){D.run++;clearInterval(autoGo);clearInterval(liveT);if(typeof tutActive!=="undefined"&&tutActive)tutActive.cancel();if(D.state==="idle")return;penUp();cancelAnimationFrame(D.raf);D.state="idle";$("#dOver").innerHTML="";camStop()}
 
 /* For thumbnails: center the drawing and enlarge it (up to 2.5x) so small drawings stay readable */
 function fitStrokes(strokes){const pts=strokes.filter(s=>s.c!=="#FFFFFF").flatMap(s=>s.pts);if(!pts.length)return strokes;

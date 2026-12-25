@@ -25,7 +25,7 @@ addEventListener("popstate",e=>{
   const target=(e.state&&e.state.s)||"s-home",cur=document.querySelector(".screen:not([hidden])");
   navPopping=true;
   try{
-    if(typeof D!=="undefined"&&D.state&&D.state!=="idle")abortDraw();
+    abortDraw();
     if(typeof galTimer!=="undefined")clearInterval(galTimer);
     if(cur&&!NAV_SCREENS[cur.id]&&typeof NET!=="undefined"&&NET.code)leaveRoom("");
     (NAV_SCREENS[target]||NAV_SCREENS["s-home"])();

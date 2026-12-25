@@ -194,10 +194,11 @@ function stageStatus(){
 }
 function nextStage(){clearTimeout(H.timer);if(H.mode==="impostor")return galleryM();H.stage++;if(H.items.some(it=>it.u.members.length>H.stage))runStage();else judgeM()}
 async function judgeM(){
-  const w=H.words[H.round];
+  const h=H,w=H.words[H.round];
   broadcast({t:"wait",title:"The AI is looking at the drawings",sub:`Which one looks most like "${w}"?`,chips:[]});
   while(AI.state==="wait")await new Promise(r=>setTimeout(r,200));
   let r;try{r=AI.state==="ok"?await aiJudge(w,H.items):null}catch(_){r=null}
+  if(H!==h)return;
   H.items.forEach((it,i)=>{it.acc=r?r[i].acc:0;it.guess=r?r[i].guess:"AI unavailable";it.why=r?explainShort(r[i]):"";it.u.total+=it.acc;it.u.hist.push(it.acc)});
   const sorted=[...H.items].sort((a,b)=>b.acc-a.acc),last=H.round>=H.words.length-1,top=sorted[0].acc>0&&(!sorted[1]||sorted[0].acc>sorted[1].acc);
   broadcast({t:"board",label:`Round ${H.round+1} of ${H.words.length} · object`,title:up(w),

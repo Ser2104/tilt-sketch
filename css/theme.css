@@ -26,7 +26,10 @@ button:focus-visible,input:focus-visible{outline-color:var(--sun)}
 /* Buttons are thick and sink when pressed */
 .btn{--under:#B9A6FF;background:#fff;color:var(--deep);border-radius:18px;box-shadow:0 5px 0 var(--under);margin-bottom:5px}
 .btn.primary{--under:#D98E00;background:var(--sun);color:var(--deep)}
-.btn.go{--under:#06683C;background:var(--go);color:#fff}
+.btn.go{--under:#055431;background:#087C48;color:#fff}
+.lvbadge{background:#087C48}
+.hint a{color:inherit;font-weight:600}
+.panel .linkbtn,#playBack{min-height:44px}
 .btn.big{font-family:var(--f-display);font-weight:400;font-size:19px}
 .btn:active:not(:disabled),.pen:active,.tile:active,button.ccard:active{transform:translateY(4px);box-shadow:0 1px 0 var(--under)}
 .panel .btn:not(.primary):not(.go),.sheet .btn:not(.primary),.banner .btn:not(.primary):not(.go){background:#EAE3FF}

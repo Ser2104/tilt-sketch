@@ -33,7 +33,7 @@ async function judgeOne(word,strokes){
 function playChallenge({word,time,label,onScore}){
   handoff({label,who:up(word),ref:refFor(word),info:`You have ${time} seconds. Draw it so the AI can recognize it. Only the shape counts, not the colors.`,hint:S.ctrl==="look"?"Hold the phone up like a camera before you tap.":"Hold the phone comfortably before you tap.",go:"Start drawing",
     onGo:()=>startDraw({who:label,word,strokes:[],dur:time,ref:refFor(word)?.emoji,live:true,onEnd:async()=>{const strokes=D.strokes.slice();showWait({title:"The AI is looking at your drawing",sub:"",chips:[]});
-      const r=await judgeOne(word,strokes);CR_OFFER={word,strokes,r};CR_TOP=r;onScore(r,snapshot(strokes,480,"dataURL",true))},onError:()=>show("s-home")})});
+      const run=D.run,r=await judgeOne(word,strokes);if(D.run!==run)return;CR_OFFER={word,strokes,r};CR_TOP=r;onScore(r,snapshot(strokes,480,"dataURL",true))},onError:()=>show("s-home")})});
 }
 let CR_OFFER=null,CR_TOP=null;
 function showChallengeResult({label,title,score,img,info,starsN,actions}){
@@ -50,12 +50,13 @@ async function startDaily(){
   if(!(await readyToDraw()))return;
   const date=todayUTC(),word=dailyWord(date),prev=store.get("ts-daily-"+date,null),tries=(prev&&prev.tries||1)+(prev?1:0);
   /* A brand-new player gets 10 extra seconds on their very first drawing */
-  playChallenge({word,time:DAILY_TIME+(typeof Game!=="undefined"&&!Game.state().draws?10:0),label:`Daily challenge · try ${tries}`,onScore:async(r,img)=>{
+  playChallenge({word,time:DAILY_TIME+(typeof Game!=="undefined"&&!Game.state().draws?10:0),label:`Daily challenge · try ${tries}`,onScore:async(r,img)=>{const run=D.run;
     const best=Math.max(prev?prev.score:0,r.acc),better=!prev||r.acc>prev.score;
     store.set("ts-daily-"+date,{word,score:best,tries,date});
     let info=prev?(better?`New best today: ${best}%.`:`Your best today is still ${best}%. Keep trying!`):"";const n=playerName();
     if(better){if(Rank.on()&&n){const ok=await Rank.submit("daily-"+date,n,best);info+=ok?" Your best score is on today's ranking.":" Could not reach the ranking. Your score is saved on this phone."}
       else info+=Rank.on()?" Add your name in Settings to appear on it.":" Saved on this phone. Shared ranking is not connected yet."}
+    if(D.run!==run)return;
     showChallengeResult({label:"Daily challenge · "+date,title:`The AI sees: ${r.guess}`,score:r.acc,img,info:info.trim(),starsN:null,actions:[
       {text:"Try again",fn:()=>startDaily()},{text:"See today's ranking",fn:()=>openRanking("daily")},{text:"Back to home",fn:()=>{renderChallengeCards();show("s-home")}}]})}});
 }
@@ -65,15 +66,15 @@ function alertMsg(t){$("#crInfo").textContent=t}
 function openLevels(){
   const st=levelState();
   $("#lvStars").textContent=`${totalStars(st)} of ${LEVEL_LIST.length*3} ★ · level ${Math.min(st.unlocked+1,LEVEL_LIST.length)} of ${LEVEL_LIST.length}`;
-  const N=LEVEL_LIST.length,gap=140,pad=90,H=pad*2+(N-1)*gap;
-  const P=LEVEL_LIST.map((l,k)=>({x:50+28*Math.sin(k*1.1),y:H-pad-k*gap}));
+  const N=LEVEL_LIST.length,gap=140,pad=90,room=26,foot=116,H=pad+foot+(N-1)*gap+(WORLDS.length-1)*room;
+  const P=LEVEL_LIST.map((l,k)=>({x:50+28*Math.sin(k*1.1),y:H-foot-k*gap-l.world*room}));
   const seg=(a,b)=>`C${a.x} ${a.y-gap/2} ${b.x} ${b.y+gap/2} ${b.x} ${b.y}`;
   const path=to=>P.slice(0,to+1).map((p,i)=>i?seg(P[i-1],p):`M${p.x} ${p.y}`).join("");
   const reached=Math.min(st.unlocked,N-1);
   const nodes=LEVEL_LIST.map((l,k)=>{const w=WORLDS[l.world],open=k<=st.unlocked,b=st.best[k],cls=["lv",open?"":"locked",b!=null&&starsFor(b,l.pass)?"done":"",k===st.unlocked?"cur":""].join(" ");
     return`<button class="${cls}" data-k="${k}" data-w="${l.world}" ${open?"":"disabled"} style="left:${P[k].x}%;top:${P[k].y}px" aria-label="Level ${k+1}: ${open?esc(l.word):"locked"}"><b>${open?k+1:"🔒"}</b><span>${open?esc(l.word):""}</span><i>${b!=null?stars(starsFor(b,l.pass)):""}</i></button>`}).join("");
-  const banners=WORLDS.map((w,wi)=>`<div class="lvworld" style="top:${P[wi*8].y+82}px"><b>World ${wi+1} · ${esc(w.name)}</b><span>${w.time} s · pass ${w.pass}%</span></div>`).join("");
-  const edge=wi=>wi<WORLDS.length?P[wi*8].y+82:0;
+  const banners=WORLDS.map((w,wi)=>`<div class="lvworld" style="top:${P[wi*8].y+102}px"><b>World ${wi+1} · ${esc(w.name)}</b><span>${w.time} s · pass ${w.pass}%</span></div>`).join("");
+  const edge=wi=>wi<WORLDS.length?P[wi*8].y+102:0;
   const bands=WORLDS.map((w,wi)=>{const top=edge(wi+1),bottom=wi?edge(wi):H;return`<div class="lvband${wi?"":" last"}" data-w="${wi}" style="top:${top}px;height:${bottom-top}px"></div>`}).reverse().join("");
   const art=LEVEL_LIST.map((l,k)=>{const on=k<=st.unlocked;return`<div class="lvart${on?" on":""}" style="left:${P[k].x>50?17:83}%;top:${P[k].y+8}px;--r:${k*47%360}deg" aria-hidden="true">${on&&FIG.HINTS[l.word]?FIG.HINTS[l.word][0]:""}</div>`}).join("");
   $("#lvWorlds").innerHTML=`<div class="lvmap" style="height:${H}px">${bands}${art}<svg viewBox="0 0 100 ${H}" preserveAspectRatio="none" aria-hidden="true"><path d="${path(N-1)}" class="lvroad"/><path d="${path(reached)}" class="lvdone"/></svg><div class="lvgoal" style="top:${pad/2-20}px">🏆</div>${banners}${nodes}</div>`;
@@ -85,7 +86,7 @@ function openLevels(){
 $("#lvWorlds").onclick=async e=>{const b=e.target.closest(".lv");if(!b||b.disabled)return;if(!(await readyToDraw()))return;playLevel(+b.dataset.k)};
 function playLevel(k){
   const L=LEVEL_LIST[k];
-  playChallenge({word:L.word,time:L.time,label:`Level ${k+1} · need ${L.pass}%`,onScore:async(r,img)=>{
+  playChallenge({word:L.word,time:L.time,label:`Level ${k+1} · need ${L.pass}%`,onScore:async(r,img)=>{const run=D.run;
     const st=levelState(),prevBest=st.best[k]||0;st.best[k]=Math.max(prevBest,r.acc);
     const passed=r.acc>=L.pass;if(passed&&st.unlocked===k)st.unlocked=Math.min(LEVEL_LIST.length,k+1);store.set("ts-levels",st);
     const n=playerName();let sync="";
@@ -94,6 +95,7 @@ function playLevel(k){
     const actions=[];if(passed&&k+1<LEVEL_LIST.length)actions.push({text:`Next level: ${LEVEL_LIST[k+1].word}`,fn:()=>playLevel(k+1)});
     const again={text:passed?"Try for more stars":"Try again",fn:()=>playLevel(k)},all={text:"All levels",fn:openLevels};
     actions.push(...(passed&&k+1<LEVEL_LIST.length?[all,again]:[again,all]),{text:"Levels ranking",fn:()=>openRanking("levels")});
+    if(D.run!==run)return;
     showChallengeResult({label:`Level ${k+1} · ${L.word}`,title:passed?(k+1===LEVEL_LIST.length?"You finished every level!":"Level passed"):prevBest>=L.pass?"Not your best this time":`Need ${L.pass}% to pass`,score:r.acc,img,
       info:(passed?"":"Compare with the example drawings and add the main parts."+" ")+sync.trim(),starsN:s,actions})}});
 }

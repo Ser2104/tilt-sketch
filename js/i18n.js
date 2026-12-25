@@ -311,6 +311,7 @@ const I18N=(()=>{
     "Finger drawing on · switch to tilting the phone":"Dibujo con el dedo activado · cambiar a inclinar el celular","Draw with a finger or mouse instead of tilting":"Dibujar con el dedo o el mouse en vez de inclinar",
     "Draw with your finger on the sheet. The AI guesses while you draw.":"Dibuja con el dedo sobre la hoja. La IA adivina mientras dibujas.",
     "Classic":"Clásico","Classic, Teams or Impostor, on one phone or many":"Clásico, Equipos o Impostor, en un celular o en varios","Draw it with your finger. An AI scores it.":"Dibújalo con el dedo. Una IA te pone el puntaje.",
+    "Draw a circle with your finger":"Dibuja un círculo con el dedo","Lift your finger to lift the pen.":"Levanta el dedo para levantar el lápiz.","Every game works the same way: draw with your finger and the AI guesses. Have fun!":"Todos los juegos funcionan igual: dibuja con el dedo y la IA adivina. ¡Diviértete!",
     "The host removed you from the room.":"El anfitrión te sacó de la sala."
   };
   const LC=new Map(Object.entries({...W,...D}).map(([k,v])=>[k.toLowerCase(),v]));
